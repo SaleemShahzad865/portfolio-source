@@ -120,7 +120,7 @@ export default function Home(){
         <a className="card project" href={"/projects/"+p.id} key={p.id}>
           <img src={p.image} alt={p.title} {...imageProps(p.image)} sizes="(max-width:700px) 89vw, (max-width:1300px) 44vw, 576px"/>
           <div className="pad"><div className="label">{p.category}</div><h3>{p.title}</h3>
-            {p.tags.map(tag=><small key={tag}>{tag}</small>)}<p>{p.description}</p><span>View case study ↗</span>
+            {p.tags.map(tag=><small key={tag}>{tag}</small>)}<p>{p.description}</p><span>View Project ↗</span>
           </div>
         </a>)}</div>
       <div className="actions"><a className="edge" href="/projects">All projects ↗</a></div>
