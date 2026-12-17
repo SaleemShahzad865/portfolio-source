@@ -10,20 +10,20 @@ type ConnectAccount = {
 };
 
 export function Footer() {
-  const email = useSection("contact_email", "saleem.shahzad@example.com");
+  const email = useSection("contact_email", "saleemwork123@gmail.com");
   const accounts = useSectionJson<ConnectAccount[]>(
     "connect_accounts",
     [
-      { name: "GitHub", url: "https://github.com/saleemshahzad" },
+      { name: "GitHub", url: "https://github.com/SaleemShahzad865" },
       { name: "LinkedIn", url: "https://linkedin.com/in/saleemshahzad" },
       { name: "Email", url: `mailto:${email}` },
     ],
   );
 
   const normalizedAccounts = accounts.map((account) => {
-    if (account.name.toLowerCase() === "email" && !account.url.startsWith("mailto:")) {
-      return { ...account, url: `mailto:${account.url}` };
-    }
+    const name = account.name.toLowerCase();
+    if (name === "email") return { ...account, url: "mailto:" + email };
+    if (name === "github") return { ...account, url: "https://github.com/SaleemShahzad865" };
     return account;
   });
 

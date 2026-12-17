@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/portfolio";
 import { useRoute, Link } from "wouter";
 import { motion } from "framer-motion";
 import { useGetPostBySlug, getGetPostBySlugQueryKey, useListPosts } from "@workspace/api-client-react";
@@ -99,7 +100,7 @@ export default function BlogPost() {
       >
         <div className="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-border/50 relative">
           <img 
-            src={post.coverImage} 
+            src={post.coverImage} {...imageProps(post.coverImage, "wide")} 
             alt={post.title} 
             className="w-full h-full object-cover"
           />
@@ -140,7 +141,7 @@ export default function BlogPost() {
               >
                 <Link href={`/blog/${relatedPost.slug}`} className="group block">
                   <div className="aspect-video rounded-xl overflow-hidden mb-4 border border-border/50 relative">
-                    <img src={relatedPost.coverImage} alt={relatedPost.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={relatedPost.coverImage} {...imageProps(relatedPost.coverImage)} alt={relatedPost.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute inset-0 bg-primary/10 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                   <h3 className="text-lg font-bold group-hover:text-primary transition-colors line-clamp-2 mb-2">{relatedPost.title}</h3>

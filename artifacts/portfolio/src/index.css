@@ -50,39 +50,39 @@
 }
 
 :root {
-  --background: 220 20% 8%;
+  --background: 222 53% 8%;
   --foreground: 210 40% 98%;
 
-  --border: 217.2 32.6% 17.5%;
-  --card: 222.2 22% 10%;
+  --border: 217 31% 23%;
+  --card: 219 42% 13%;
   --card-foreground: 210 40% 98%;
-  --card-border: 217.2 32.6% 17.5%;
+  --card-border: 217 31% 23%;
 
-  --popover: 222.2 22% 10%;
+  --popover: 219 42% 13%;
   --popover-foreground: 210 40% 98%;
-  --popover-border: 217.2 32.6% 17.5%;
+  --popover-border: 217 31% 23%;
 
-  --primary: 158 100% 40%; /* Electric Green */
-  --primary-foreground: 220 20% 8%;
+  --primary: 172 76% 60%; /* Sea glass */
+  --primary-foreground: 222 53% 8%;
 
-  --secondary: 189 94% 43%; /* Cyan Accent */
-  --secondary-foreground: 220 20% 8%;
+  --secondary: 40 96% 67%; /* Gold */
+  --secondary-foreground: 222 53% 8%;
 
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
+  --muted: 217 31% 23%;
+  --muted-foreground: 215 25% 76%;
 
-  --accent: 217.2 32.6% 17.5%;
+  --accent: 217 31% 23%;
   --accent-foreground: 210 40% 98%;
 
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
 
-  --input: 217.2 32.6% 17.5%;
-  --ring: 158 100% 40%;
+  --input: 217 31% 23%;
+  --ring: 172 76% 60%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-mono: 'Orbitron', monospace;
-  --app-font-display: 'Syne', sans-serif;
+  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
+  --app-font-mono: 'JetBrains Mono', monospace;
+  --app-font-display: 'Plus Jakarta Sans', sans-serif;
   --radius: 0.5rem;
 }
 

@@ -1,3 +1,4 @@
+import { studyText, imageProps, hasSource, isPublishedProject } from "@/lib/portfolio";
 import { useRoute, Link } from "wouter";
 import { motion } from "framer-motion";
 import { useGetProject, getGetProjectQueryKey, useListProjects } from "@workspace/api-client-react";
@@ -23,7 +24,7 @@ export default function ProjectDetails() {
   });
 
   const { data: allProjects } = useListProjects();
-  const projectList = normalizeList<Project>(allProjects);
+  const projectList = normalizeList<Project>(allProjects).filter(isPublishedProject);
 
   if (isLoading) {
     return (
@@ -46,7 +47,7 @@ export default function ProjectDetails() {
     );
   }
 
-  if (!isValidId || isError || !project) {
+  if (!isValidId || isError || !project || !isPublishedProject(project)) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
         <h1 className="text-4xl font-bold mb-4">Project Not Found</h1>
@@ -87,7 +88,7 @@ export default function ProjectDetails() {
 
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground font-mono mb-10 py-6 border-y border-border/50">
             <span className="uppercase tracking-widest">Category: {project.category}</span>
-            <Button
+            {hasSource(project.link) ? (<Button
               asChild
               variant="outline"
               className="ml-auto font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-11"
@@ -97,7 +98,11 @@ export default function ProjectDetails() {
                 <span>Source Files</span>
                 <ExternalLink className="w-3.5 h-3.5 opacity-50 group-hover/btn:opacity-100 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-all" />
               </a>
-            </Button>
+            </Button>) : (
+                <Button asChild variant="outline" className="h-12 border-primary/40 text-primary">
+                  <Link href="/contact">Discuss a similar build</Link>
+                </Button>
+              )}
           </div>
         </motion.div>
       </div>
@@ -109,7 +114,7 @@ export default function ProjectDetails() {
         className="w-full max-w-6xl mx-auto px-4 mb-16"
       >
         <div className="aspect-video rounded-2xl overflow-hidden shadow-2xl border border-border/50 relative">
-          <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
+          <img src={project.image} {...imageProps(project.image, "wide")} alt={project.title} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
         </div>
       </motion.div>
@@ -121,7 +126,8 @@ export default function ProjectDetails() {
           transition={{ duration: 0.6, delay: 0.25 }}
           className="prose prose-invert prose-lg max-w-none prose-headings:font-display prose-headings:font-bold prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl"
         >
-          <ReactMarkdown>{(project as Project & { details?: string }).details || project.description}</ReactMarkdown>
+          <ReactMarkdown>{studyText(project)}</ReactMarkdown>
+          <Link href="/contact" className="inline-block mt-8 font-bold text-primary">Request a project quote →</Link>
         </motion.div>
       </div>
 
@@ -145,7 +151,7 @@ export default function ProjectDetails() {
               >
                 <Link href={`/projects/${p.id}`} className="group block">
                   <div className="aspect-video rounded-xl overflow-hidden mb-4 border border-border/50 relative">
-                    <img src={p.image} alt={p.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={p.image} {...imageProps(p.image)} alt={p.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute inset-0 bg-primary/10 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                   <h3 className="text-lg font-bold group-hover:text-primary transition-colors line-clamp-2 mb-2">{p.title}</h3>
@@ -159,4 +165,3 @@ export default function ProjectDetails() {
     </div>
   );
 }
-

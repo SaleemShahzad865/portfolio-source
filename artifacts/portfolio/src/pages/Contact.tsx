@@ -30,8 +30,8 @@ const formSchema = z.object({
 
 export default function Contact() {
   const contactEmail = useSection("contact_email", "saleemwork123@gmail.com");
-  const contactLocation = useSection("contact_location", "San Francisco, CA");
-  const contactGithub = useSection("contact_github", "https://github.com/saleemshahzad");
+  const contactLocation = useSection("contact_location", "Pakistan · UTC+5").replace("San Francisco, CA", "Pakistan · UTC+5");
+  const contactGithub = useSection("contact_github", "https://github.com/SaleemShahzad865").replace(/github\.com\/saleemshahzad\/?$/i, "github.com/SaleemShahzad865");
   const contactLinkedin = useSection("contact_linkedin", "https://linkedin.com/in/saleemshahzad");
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -61,13 +61,13 @@ export default function Contact() {
         throw new Error(payload?.error ?? `HTTP ${response.status}`);
       }
 
-      toast.success("Message Transmitted", {
+      toast.success("Request sent", {
         description: "Thank you for reaching out. I'll get back to you shortly.",
       });
       form.reset();
-    } catch (err) {
-      toast.error("Transmission Failed", {
-        description: err instanceof Error ? err.message : "Unable to send message",
+    } catch {
+      toast.error("Couldn’t send your request", {
+        description: "Please email your project details to " + contactEmail,
       });
     }
   }
@@ -82,11 +82,11 @@ export default function Contact() {
       >
         <div className="flex items-center gap-3 text-primary font-mono mb-6 text-sm tracking-wider uppercase">
           <Terminal className="w-4 h-4" />
-          <span>System.connect()</span>
+          <span>Project inquiries</span>
         </div>
-        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Initialize Connection</h1>
+        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Let’s build your project</h1>
         <p className="text-xl text-muted-foreground max-w-2xl font-light">
-          Interested in collaborating on a project or discussing hardware design? Open a channel.
+          Describe your prototype, what you need and your target date. I’ll review the scope and reply by email.
         </p>
       </motion.div>
 
@@ -104,7 +104,7 @@ export default function Contact() {
                 <Mail className="w-6 h-6 relative z-10" />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-lg mb-1">Email Channel</h3>
+                <h3 className="font-display font-semibold text-lg mb-1">Email me</h3>
                 <a href={`mailto:${contactEmail}`} className="text-muted-foreground hover:text-primary transition-colors font-mono text-sm break-all">
                   {contactEmail}
                 </a>
@@ -117,7 +117,7 @@ export default function Contact() {
                 <MapPin className="w-6 h-6 relative z-10" />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-lg mb-1">Location Data</h3>
+                <h3 className="font-display font-semibold text-lg mb-1">Location</h3>
                 <p className="text-muted-foreground font-mono text-sm leading-relaxed">
                   {contactLocation}<br />
                   <span className="text-primary/80">Available for remote work globally.</span>
@@ -127,12 +127,12 @@ export default function Contact() {
           </div>
 
           <div className="pt-10 border-t border-border/50">
-            <h3 className="font-display font-semibold text-lg mb-6">Digital Presence</h3>
+            <h3 className="font-display font-semibold text-lg mb-6">Connect with me</h3>
             <div className="flex gap-4">
-              <a href={contactLinkedin} target="_blank" rel="noreferrer" className="w-12 h-12 flex items-center justify-center bg-card/20 backdrop-blur-sm border border-border/50 hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-all rounded-xl hover:-translate-y-1">
+              <a aria-label="LinkedIn" href={contactLinkedin} target="_blank" rel="noreferrer" className="w-12 h-12 flex items-center justify-center bg-card/20 backdrop-blur-sm border border-border/50 hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-all rounded-xl hover:-translate-y-1">
                 <FaLinkedin className="w-5 h-5" />
               </a>
-              <a href={contactGithub} target="_blank" rel="noreferrer" className="w-12 h-12 flex items-center justify-center bg-card/20 backdrop-blur-sm border border-border/50 hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-all rounded-xl hover:-translate-y-1">
+              <a aria-label="GitHub" href={contactGithub} target="_blank" rel="noreferrer" className="w-12 h-12 flex items-center justify-center bg-card/20 backdrop-blur-sm border border-border/50 hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-all rounded-xl hover:-translate-y-1">
                 <FaGithub className="w-5 h-5" />
               </a>
             </div>
@@ -196,7 +196,7 @@ export default function Contact() {
                     name="message"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Payload</FormLabel>
+                        <FormLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Project requirements</FormLabel>
                         <FormControl>
                           <Textarea 
                             placeholder="Tell me about your project requirements..." 
@@ -222,7 +222,7 @@ export default function Contact() {
                     )}
                   />
                   <Button type="submit" size="lg" className="w-full md:w-auto h-14 px-8 font-mono tracking-widest uppercase bg-primary hover:bg-primary/90 text-primary-foreground group rounded-none rounded-tr-xl rounded-bl-xl shadow-[4px_4px_0px_0px_rgba(var(--primary),0.2)] hover:shadow-[2px_2px_0px_0px_rgba(var(--primary),0.2)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
-                    Transmit Payload
+                    Request a quote
                     <Send className="w-4 h-4 ml-3 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                   </Button>
                 </form>

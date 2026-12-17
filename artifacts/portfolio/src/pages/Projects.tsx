@@ -1,3 +1,4 @@
+import { imageProps, hasSource, isPublishedProject } from "@/lib/portfolio";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +44,7 @@ type ProjectFilter = (typeof PROJECT_FILTERS)[number]["value"];
 
 export default function Projects() {
   const { data: projects, isLoading } = useListProjects();
-  const projectList = normalizeList<Project>(projects);
+  const projectList = normalizeList<Project>(projects).filter(isPublishedProject);
   const [filter, setFilter] = useState<ProjectFilter>("all");
 
   const filteredProjects = useMemo(() => {
@@ -95,7 +96,7 @@ export default function Projects() {
       ) : (
         <div>
           <div className="flex flex-wrap justify-center gap-2 mb-12">
-            {PROJECT_FILTERS.map((opt) => {
+            {PROJECT_FILTERS.filter(opt => opt.value === "all" || projectList.some(p => p.category === opt.value)).map((opt) => {
               const active = filter === opt.value;
               return (
                 <Button
@@ -130,7 +131,7 @@ export default function Projects() {
                   <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.3)] hover:-translate-y-2 group">
                     <div className="aspect-[16/10] overflow-hidden relative border-b border-border/50">
                       <img 
-                        src={project.image} 
+                        src={project.image} {...imageProps(project.image)} 
                         alt={project.title} 
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                       />
@@ -157,13 +158,17 @@ export default function Projects() {
                         <Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-border/50 hover:border-primary/50 hover:bg-primary/5 h-12">
                           <Link href={`/projects/${project.id}`}>View Details</Link>
                         </Button>
-                        <Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-12">
+                        {hasSource(project.link) ? (<Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-12">
                           <a href={project.link} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3">
                             <Github className="w-4 h-4" /> 
                             <span>Source Files</span>
                             <ExternalLink className="w-3.5 h-3.5 opacity-50 group-hover/btn:opacity-100 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-all" />
                           </a>
-                        </Button>
+                        </Button>) : (
+                <Button asChild variant="outline" className="h-12 border-primary/40 text-primary">
+                  <Link href="/contact">Discuss a similar build</Link>
+                </Button>
+              )}
                       </div>
                     </CardFooter>
                   </Card>

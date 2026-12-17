@@ -1,3 +1,4 @@
+import { imageProps, hasSource, isPublishedProject } from "@/lib/portfolio";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -101,8 +102,10 @@ export default function Home() {
 
   const homeName = useSection("home_name", "Saleem\nShahzad");
   const homeRole = useSection("home_role", "Electrical Engineer — Embedded Systems");
-  const homeTagline = useSection("home_tagline", "I specialize in turning complex ideas into robust, production-ready hardware. From intricate PCB designs to scalable IoT solutions with advanced microcontrollers.");
-  const heroImage = useSection("home_hero_image", "/images/headshot.png");
+  const defaultOffer = "I turn ESP32 breadboard prototypes into custom PCBs. You get the schematic, board layout, bill of materials and Gerber files for fabrication.";
+  const savedOffer = useSection("home_tagline", defaultOffer);
+  const homeTagline = savedOffer === "I specialize in turning complex ideas into robust, production-ready hardware. From intricate PCB designs to scalable IoT solutions with advanced microcontrollers." ? defaultOffer : savedOffer;
+  const heroImage = useSection("home_hero_image", "/uploads/1778051647638-saleem_shahzad-f147e545.jpg");
   const ticker = useSectionJson<string[]>(
     "home_ticker",
     ['Altium Designer', 'KiCad', 'STM32', 'ESP32', 'FreeRTOS', 'C/C++', 'Zephyr', 'LoRaWAN', 'BLE', 'I2C/SPI'],
@@ -124,7 +127,7 @@ export default function Home() {
   }, [clientsTicker]);
 
   const { data: projects, isLoading: isLoadingProjects } = useListProjects();
-  const projectList = normalizeList<Project>(projects).sort((a, b) => a.sortOrder - b.sortOrder);
+  const projectList = normalizeList<Project>(projects).filter(isPublishedProject).sort((a, b) => a.sortOrder - b.sortOrder);
   const featuredProjectIds = useSectionJson<number[]>("home_featured_projects", []);
 
   const featuredProjects = useMemo(() => {
@@ -193,7 +196,7 @@ export default function Home() {
             <div>
               <div className="flex items-center gap-2 text-primary font-mono mb-4 text-sm tracking-wider uppercase">
                 <Terminal className="w-4 h-4" />
-                <TypewriterText text="System initialized" />
+                <TypewriterText text="Available for freelance projects" />
               </div>
               <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 font-display leading-[1.1] whitespace-pre-line">
                 {homeName}
@@ -209,27 +212,25 @@ export default function Home() {
 
             <div className="flex flex-wrap gap-4 mt-2">
               <Button asChild size="lg" className="h-14 px-8 font-mono bg-primary hover:bg-primary/90 text-primary-foreground rounded-none rounded-tr-xl rounded-bl-xl shadow-[4px_4px_0px_0px_rgba(var(--primary),0.3)] hover:shadow-[2px_2px_0px_0px_rgba(var(--primary),0.3)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
-                <Link href="/projects">
-                  View Projects <ArrowRight className="ml-2 h-4 w-4" />
+                <Link href="/contact">
+                  Get a quote <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-14 px-8 font-mono border-primary/20 hover:border-primary/50 hover:bg-primary/5 rounded-none rounded-tr-xl rounded-bl-xl">
-                <Link href="/contact">Contact Me</Link>
+                <Link href="/projects">View projects</Link>
               </Button>
             </div>
           </motion.div>
 
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.2, type: "spring" }}
+            initial={false}
             className="relative h-full flex items-center justify-center md:justify-end"
           >
             <div className="relative w-[80%] max-w-md aspect-[4/5] z-10 group">
               {/* Glass container */}
               <div className="absolute inset-0 bg-gradient-to-tr from-card/40 to-card/10 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden shadow-2xl transition-transform duration-500 group-hover:scale-[1.02]">
                 <img 
-                  src={heroImage} 
+                  src={heroImage} {...imageProps(heroImage, "portrait")} 
                   alt="Saleem Shahzad" 
                   className="w-full h-full object-cover filter contrast-125 saturate-100 mix-blend-luminosity opacity-80 group-hover:opacity-100 transition-opacity duration-500"
                 />
@@ -290,9 +291,9 @@ export default function Home() {
             className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16"
           >
             <div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Core Architecture</h2>
+              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Engineering services</h2>
               <p className="text-muted-foreground max-w-xl text-lg font-light">
-                Bridging the gap between software abstractions and physical reality through precision engineering.
+                Bring a breadboard prototype, an existing board or a design brief.
               </p>
             </div>
           </motion.div>
@@ -302,17 +303,17 @@ export default function Home() {
               {
                 icon: Cpu,
                 title: "Embedded Systems",
-                desc: "Firmware development for microcontrollers. RTOS architecture, bare-metal optimization, and hardware abstraction layers."
+                desc: "Firmware development and debugging for ESP32, STM32 and Arduino. Get C/C++ source code and setup instructions."
               },
               {
                 icon: CircuitBoard,
                 title: "PCB Design",
-                desc: "Multi-layer schematic capture and PCB layout. High-speed routing, signal integrity analysis, and DFM optimization."
+                desc: "Schematic capture, board layout and design reviews in KiCad or Altium. Get editable files, Gerbers and a bill of materials."
               },
               {
                 icon: Wifi,
                 title: "IoT & Connectivity",
-                desc: "ESP32, BLE, Wi-Fi, and LoRa networks. Building connected devices that communicate reliably in harsh environments."
+                desc: "Connect sensors to a dashboard over Wi-Fi, BLE or LoRa. I can help with sensor integration, MQTT and connection recovery."
               }
             ].map((item, i) => (
               <motion.div
@@ -344,6 +345,22 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="container mx-auto px-4 py-12">
+        <h2 className="text-3xl font-bold mb-8">How we’ll work together</h2>
+        <ol className="grid gap-7 md:grid-cols-3">
+          {[
+            ["01   Scope", "Send a sketch or prototype photo. We’ll agree on constraints, cost and deliverables."],
+            ["02   Design", "Review the schematic, board outline and connector placement with me before routing."],
+            ["03   Handoff", "Receive the agreed design files, manufacturing outputs and a checklist for prototype testing."],
+          ].map(([step, description]) => (
+            <li key={step} className="border-t border-primary/40 pt-5">
+              <h3 className="font-mono text-primary mb-3">{step}</h3>
+              <p className="text-muted-foreground leading-relaxed">{description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Featured Projects */}
       <section className="w-full py-28 relative">
         <div className="container mx-auto px-4 max-w-7xl">
@@ -358,7 +375,7 @@ export default function Home() {
                 <Layers className="w-4 h-4" />
                 <span>featured.projects</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Key Builds</h2>
+              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Selected projects</h2>
               <p className="text-muted-foreground max-w-xl text-lg font-light">
                 A quick tour of recent work across PCB design, firmware, and systems integration.
               </p>
@@ -411,7 +428,7 @@ export default function Home() {
                 >
                   <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.25)] hover:-translate-y-1 group">
                     <div className="aspect-[16/10] overflow-hidden relative border-b border-border/50">
-                      <img src={project.image} alt={project.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <img src={project.image} {...imageProps(project.image)} alt={project.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                       <div className="absolute inset-0 bg-primary/20 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
                     </div>
@@ -437,13 +454,17 @@ export default function Home() {
                         <Button variant="outline" asChild className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-border/50 hover:border-primary/50 hover:bg-primary/5 h-12">
                           <Link href={`/projects/${project.id}`}>View Details</Link>
                         </Button>
-                        <Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-12">
+                        {hasSource(project.link) ? (<Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-12">
                           <a href={project.link} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3">
                             <Github className="w-4 h-4" />
                             <span>Source</span>
                             <ExternalLink className="w-3.5 h-3.5 opacity-50 group-hover/btn:opacity-100 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-all" />
                           </a>
-                        </Button>
+                        </Button>) : (
+                <Button asChild variant="outline" className="h-12 border-primary/40 text-primary">
+                  <Link href="/contact">Discuss a similar build</Link>
+                </Button>
+              )}
                       </div>
                     </CardFooter>
                   </Card>
@@ -523,7 +544,7 @@ export default function Home() {
                     <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.25)] hover:-translate-y-1 group">
                       <div className="aspect-[16/10] overflow-hidden relative border-b border-border/50">
                         <img
-                          src={skillCategoryImage(cat, skillImageOverrides)}
+                          src={skillCategoryImage(cat, skillImageOverrides)} {...imageProps(skillCategoryImage(cat, skillImageOverrides))}
                           alt={cat.title}
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
@@ -622,7 +643,7 @@ export default function Home() {
                 >
                   <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.25)] hover:-translate-y-1 group">
                     <div className="aspect-video overflow-hidden relative border-b border-border/50">
-                      <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <img src={post.coverImage} {...imageProps(post.coverImage)} alt={post.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                       <div className="absolute inset-0 bg-primary/20 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                       <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
                     </div>

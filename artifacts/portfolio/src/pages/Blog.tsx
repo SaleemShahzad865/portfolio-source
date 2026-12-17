@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/portfolio";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -64,7 +65,7 @@ export default function Blog() {
                   <div className="grid md:grid-cols-2 gap-0">
                     <div className="relative aspect-[4/3] md:aspect-auto overflow-hidden">
                       <img 
-                        src={featuredPost.coverImage} 
+                        src={featuredPost.coverImage} {...imageProps(featuredPost.coverImage, "wide")} 
                         alt={featuredPost.title}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -109,7 +110,7 @@ export default function Blog() {
                     <Card className="h-full group overflow-hidden bg-card/30 backdrop-blur-sm border-border/50 hover:border-primary/50 transition-all duration-500 hover:-translate-y-2 cursor-pointer flex flex-col">
                       <div className="aspect-video relative overflow-hidden">
                         <img 
-                          src={post.coverImage} 
+                          src={post.coverImage} {...imageProps(post.coverImage)} 
                           alt={post.title}
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                         />
