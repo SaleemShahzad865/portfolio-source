@@ -1,802 +1,137 @@
-import { imageProps, hasSource, isPublishedProject } from "@/lib/portfolio";
-import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
-import { motion, useScroll, useTransform } from "framer-motion";
-import {
-  ArrowRight,
-  Calendar,
-  CircuitBoard,
-  Cpu,
-  ExternalLink,
-  Github,
-  Layers,
-  Terminal,
-  Wifi,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useState, type FormEvent, type CSSProperties } from "react";
+import { useListProjects, type Project } from "@workspace/api-client-react";
 import { useSection } from "@/hooks/useSection";
 import { useSectionJson } from "@/hooks/useSectionJson";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeList } from "@/lib/normalize-list";
-import { useGetSkills, useListPosts, useListProjects } from "@workspace/api-client-react";
-import type { Post, Project } from "@workspace/api-client-react";
+import { imageProps, isPublishedProject } from "@/lib/portfolio";
 
-const TypewriterText = ({ text }: { text: string }) => {
-  const [displayedText, setDisplayedText] = useState("");
-  
-  useEffect(() => {
-    let i = 0;
-    const interval = setInterval(() => {
-      setDisplayedText(text.substring(0, i));
-      i++;
-      if (i > text.length) clearInterval(interval);
-    }, 50);
-    return () => clearInterval(interval);
-  }, [text]);
+const profile={
+ name:'Saleem Shahzad',role:'Embedded Systems & Hardware Design Engineer',
+ intro:'Transforming complex concepts into production-ready PCBs, resilient firmware, and scalable IoT hardware.',
+ bio:'I’m Saleem, an electrical engineer working with startups and enterprise teams to turn product requirements into hardware they can build, test and maintain. I work across the board and firmware, so decisions about power, connectivity and cost stay connected from the first schematic through production.',
+ email:'',LinkedIn:'',GitHub:'',cv:'',
+ services:[
+ ['PCB Design & Layout','High-speed multilayer routing, RF and mixed-signal design, and DFM/DFA reviews in Altium Designer and KiCad.'],
+ ['Embedded Firmware','Bare-metal C/C++, FreeRTOS and Zephyr. Custom drivers for ARM Cortex-M, STM32 and ESP32.'],
+ ['IoT & Wireless Systems','BLE, Wi-Fi, LoRaWAN and MQTT integration, edge computing and battery optimization.'],
+ ['Prototyping & Bring-Up','Schematic capture, BOM optimization, bench debugging and EMC/EMI compliance preparation.']],
+ workflow:[['Requirements & Architecture','Define constraints, interfaces and acceptance tests.'],['Schematic & PCB Layout','Select parts, route the board and review manufacturability.'],['Firmware & Bring-Up','Validate power rails, drivers and communications on the bench.'],['Testing & Production Handover','Run validation tests and deliver build files and documentation.']],
+ stack:[['Microcontrollers','STM32, ESP32, nRF52, TI'],['EDA tools','Altium, KiCad, LTspice'],['Protocols','SPI, I2C, UART, CAN, USB, BLE, LoRa'],['Languages','C, C++, Python, Verilog']]
+}
+const icons=['M3 3H21V21H3ZM8 8H16V16H8ZM3 8H8M16 16H21M12 3V8M12 16V21','M7 6L1 12 7 18M17 6L23 12 17 18M14 3L10 21','M2 8Q12 -1 22 8M5 12Q12 5 19 12M8 16Q12 12 16 16M11 20H13','M1 12H6L10 3 14 21 18 12H23']
 
-  return (
-    <span className="inline-block">
-      {displayedText}
-      <motion.span 
-        animate={{ opacity: [1, 0] }}
-        transition={{ duration: 0.8, repeat: Infinity }}
-        className="inline-block w-3 h-[0.8em] bg-primary ml-1 align-baseline"
-      />
-    </span>
-  );
-};
-
-type SkillCategory = { id: number; title: string; icon: string; skills: { id: number; name: string; level: number }[] };
-type SkillCategoryImageConfig = { categoryId: number; image: string };
-type Testimonial = {
-  image?: string;
-  name: string;
-  designation: string;
-  company: string;
-  message: string;
-};
-
-type ClientLogo = {
-  name: string;
-  logo: string;
-  url?: string;
-};
-
-function skillCategoryImage(
-  category: { id: number; title: string; icon: string },
-  overridesById: ReadonlyMap<number, string>,
-): string {
-  const override = overridesById.get(category.id);
-  if (override) return override;
-
-  const title = category.title.toLowerCase();
-  const icon = category.icon;
-
-  if (icon === "CircuitBoard" || title.includes("pcb") || title.includes("hardware")) {
-    return "/images/blog-pcb-design.png";
+function Board(){
+  const pieces: React.ReactNode[] = [];
+  function part(x:number,y:number,w:number,h:number,z:number,background:string,label="",pins=false){
+    pieces.push(<div className="part" key={x+":"+y} style={{left:x+"%",top:y+"%",width:w+"%",height:h+"%","--z":z+"cqw",background} as CSSProperties}>
+      {label}
+      <i style={{position:"absolute",inset:"100% 0 auto",height:"var(--z)",transformOrigin:"top",transform:"rotateX(-90deg)",background:pins?"repeating-linear-gradient(90deg,#181d23 0 5%,#ccc 5% 8%)":"#26313b"}}/>
+      <i style={{position:"absolute",inset:"0 auto 0 100%",width:"var(--z)",transformOrigin:"left",transform:"rotateY(90deg)",background:"#414b52"}}/>
+      <i style={{position:"absolute",inset:"0 100% 0 auto",width:"var(--z)",transformOrigin:"right",transform:"rotateY(-90deg)",background:"#18222b"}}/>
+    </div>);
   }
-
-  if (
-    icon === "Wifi" ||
-    icon === "Radio" ||
-    icon === "Bluetooth" ||
-    title.includes("iot") ||
-    title.includes("connect")
-  ) {
-    return "/images/blog-energy-monitor.png";
-  }
-
-  if (icon === "Cpu" || title.includes("embedded") || title.includes("firmware")) {
-    return "/images/blog-low-power.png";
-  }
-
-  return "/images/blog-schematic-pcb.png";
+  for(const x of [5,95])for(const y of [7,93])pieces.push(<i className="hole" key={x+":"+y} style={{left:x+"%",top:y+"%"}}/>);
+  for(let i=0;i<16;i++)part(17+i*4.2,94,2.6,6,.2,"#efbb66");
+  for(let i=0;i<9;i++)for(const y of [11,77])part(22+i*4,y,2,5,1.2,"linear-gradient(#ddd 22%,#96775a 22% 78%,#ccc 78%)");
+  part(31,29,27,37,3,"#171e26","SS • 01",true);
+  part(9,35,13,18,2,"#202830","U2",true);
+  part(1,62,16,17,5,"linear-gradient(110deg,#7e909e,#fff,#89959f)");
+  part(66,18,24,41,4,"linear-gradient(130deg,#566876,#bccbd1,#63737e)","RF");
+  for(let i=0;i<6;i++)part(64+i*5,72,3,5,4,"#eeb65e");
+  return <div className="stage" aria-hidden="true"><div className="pcb">{pieces}</div></div>;
 }
 
-export default function Home() {
-  const { scrollY } = useScroll();
-  const y1 = useTransform(scrollY, [0, 1000], [0, 200]);
-  const y2 = useTransform(scrollY, [0, 1000], [0, -100]);
+function Inquiry({email}:{email:string}){
+  const [status,setStatus]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function submit(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(busy)return;
+    const form=event.currentTarget;
+    const data=new FormData(form);
+    const message=[data.get("message"),data.get("organization") && "Company: "+data.get("organization"),data.get("budget") && "Budget / timeline: "+data.get("budget")].filter(Boolean).join("\n");
+    setBusy(true);
+    setStatus("");
+    try{
+      const response=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        name:data.get("name"), email:data.get("email"), subject:"Project inquiry – "+data.get("type"), message, company:""
+      })});
+      if(!response.ok || !(await response.json()).ok)throw new Error();
+      form.reset();
+      setStatus("Thank you. Your inquiry was sent.");
+    }catch{setStatus("Unable to send. Please email "+email);}
+    finally{setBusy(false);}
+  }
+  return <form className="card grid two" id="inquiry" onSubmit={submit}>
+    <label>Name *<input name="name" autoComplete="name" required minLength={2} maxLength={100}/></label>
+    <label>Email *<input type="email" name="email" autoComplete="email" required maxLength={250}/></label>
+    <label>Company<input name="organization" maxLength={150}/></label>
+    <label>Project type *<select name="type" required defaultValue=""><option value="">Select a service</option>{profile.services.map(([title])=><option key={title}>{title}</option>)}<option>Other</option></select></label>
+    <label className="wide">Budget / Timeline<input name="budget" maxLength={150}/></label>
+    <label className="wide">Message *<textarea name="message" required minLength={10} maxLength={4600}/></label>
+    <button disabled={busy} className="btn wide">{busy?"Sending…":"Send inquiry ↗"}</button>
+    <output className="wide" aria-live="polite">{status}</output>
+  </form>;
+}
 
-  const homeName = useSection("home_name", "Saleem\nShahzad");
-  const homeRole = useSection("home_role", "Electrical Engineer — Embedded Systems");
+export default function Home(){
+  const name=useSection("home_name",profile.name).replace(/\s+/g," ");
+  const role=useSection("home_role",profile.role).replace("Electrical Engineer — Embedded Systems",profile.role);
+  const bio=useSection("about_intro",profile.bio);
+  const email=useSection("contact_email","saleemwork123@gmail.com");
+  const linkedin=useSection("contact_linkedin","https://linkedin.com/in/saleemshahzad");
   const defaultOffer = "I turn ESP32 breadboard prototypes into custom PCBs. You get the schematic, board layout, bill of materials and Gerber files for fabrication.";
   const savedOffer = useSection("home_tagline", defaultOffer);
   const homeTagline = savedOffer === "I specialize in turning complex ideas into robust, production-ready hardware. From intricate PCB designs to scalable IoT solutions with advanced microcontrollers." ? defaultOffer : savedOffer;
-  const heroImage = useSection("home_hero_image", "/uploads/1778051647638-saleem_shahzad-f147e545.jpg");
-  const ticker = useSectionJson<string[]>(
-    "home_ticker",
-    ['Altium Designer', 'KiCad', 'STM32', 'ESP32', 'FreeRTOS', 'C/C++', 'Zephyr', 'LoRaWAN', 'BLE', 'I2C/SPI'],
-  );
-  const clientsTicker = useSectionJson<ClientLogo[]>(
-    "home_clients_ticker",
-    [],
-  );
-  const testimonials = useSectionJson<Testimonial[]>("home_testimonials", []);
-
-  const clientsCleaned = useMemo(() => {
-    return clientsTicker
-      .filter((c) => c && typeof c.logo === "string" && c.logo.trim() !== "")
-      .map((client) => ({
-        logo: client.logo.trim(),
-        name: client.name || "Client",
-        url: typeof client.url === "string" ? client.url.trim() : "",
-      }));
-  }, [clientsTicker]);
-
-  const { data: projects, isLoading: isLoadingProjects } = useListProjects();
-  const projectList = normalizeList<Project>(projects).filter(isPublishedProject).sort((a, b) => a.sortOrder - b.sortOrder);
-  const featuredProjectIds = useSectionJson<number[]>("home_featured_projects", []);
-
-  const featuredProjects = useMemo(() => {
-    if (featuredProjectIds.length > 0) {
-      const byId = new Map(projectList.map((p) => [p.id, p] as const));
-      return featuredProjectIds
-        .map((id) => byId.get(id))
-        .filter((project): project is Project => project != null)
-        .slice(0, 3);
-    }
-    return projectList.slice(0, 3);
-  }, [featuredProjectIds, projectList]);
-
-  const { data: posts, isLoading: isLoadingPosts } = useListPosts();
-  const postList = normalizeList<Post>(posts);
-  const featuredPostSlugs = useSectionJson<string[]>("home_featured_posts", []);
-
-  const featuredPosts = useMemo(() => {
-    if (featuredPostSlugs.length > 0) {
-      const bySlug = new Map(postList.map((p) => [p.slug, p] as const));
-      return featuredPostSlugs
-        .map((slug) => bySlug.get(slug))
-        .filter((post): post is Post => post != null)
-        .slice(0, 3);
-    }
-    return postList.slice(0, 3);
-  }, [featuredPostSlugs, postList]);
-
-  const { data: skills, isLoading: isLoadingSkills } = useGetSkills();
-  const skillCategories = normalizeList<SkillCategory>(skills?.categories);
-  const featuredSkillCategoryIds = useSectionJson<number[]>("home_featured_skill_categories", []);
-  const skillCategoryImages = useSectionJson<SkillCategoryImageConfig[]>("home_skill_category_images", []);
-
-  const skillImageOverrides = useMemo(() => {
-    const pairs = skillCategoryImages
-      .filter((v) => v && typeof v.categoryId === "number" && typeof v.image === "string" && v.image.trim() !== "")
-      .map((v) => [v.categoryId, v.image.trim()] as const);
-    return new Map<number, string>(pairs);
-  }, [skillCategoryImages]);
-
-  const featuredSkillCategories = useMemo(() => {
-    if (featuredSkillCategoryIds.length > 0) {
-      const byId = new Map(skillCategories.map((c) => [c.id, c] as const));
-      return featuredSkillCategoryIds
-        .map((id) => byId.get(id))
-        .filter((cat): cat is SkillCategory => cat != null)
-        .slice(0, 3);
-    }
-    return skillCategories.slice(0, 3);
-  }, [featuredSkillCategoryIds, skillCategories]);
-
-  return (
-    <div className="flex flex-col items-center justify-center overflow-hidden">
-      <section className="w-full min-h-[100dvh] flex items-center py-20 relative">
-        {/* Floating background elements */}
-        <motion.div style={{ y: y1 }} className="absolute top-20 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <motion.div style={{ y: y2 }} className="absolute bottom-20 left-10 w-96 h-96 bg-secondary/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col gap-8"
-          >
-            <div>
-              <div className="flex items-center gap-2 text-primary font-mono mb-4 text-sm tracking-wider uppercase">
-                <Terminal className="w-4 h-4" />
-                <TypewriterText text="Available for freelance projects" />
-              </div>
-              <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 font-display leading-[1.1] whitespace-pre-line">
-                {homeName}
-              </h1>
-              <h2 className="text-2xl md:text-3xl text-muted-foreground font-light">
-                <span className="text-foreground font-medium">{homeRole}</span>
-              </h2>
-            </div>
-            
-            <p className="text-lg text-muted-foreground/80 max-w-lg leading-relaxed font-light">
-              {homeTagline}
-            </p>
-
-            <div className="flex flex-wrap gap-4 mt-2">
-              <Button asChild size="lg" className="h-14 px-8 font-mono bg-primary hover:bg-primary/90 text-primary-foreground rounded-none rounded-tr-xl rounded-bl-xl shadow-[4px_4px_0px_0px_rgba(var(--primary),0.3)] hover:shadow-[2px_2px_0px_0px_rgba(var(--primary),0.3)] hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
-                <Link href="/contact">
-                  Get a quote <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="h-14 px-8 font-mono border-primary/20 hover:border-primary/50 hover:bg-primary/5 rounded-none rounded-tr-xl rounded-bl-xl">
-                <Link href="/projects">View projects</Link>
-              </Button>
-            </div>
-          </motion.div>
-
-          <motion.div 
-            initial={false}
-            className="relative h-full flex items-center justify-center md:justify-end"
-          >
-            <div className="relative w-[80%] max-w-md aspect-[4/5] z-10 group">
-              {/* Glass container */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-card/40 to-card/10 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden shadow-2xl transition-transform duration-500 group-hover:scale-[1.02]">
-                <img 
-                  src={heroImage} {...imageProps(heroImage, "portrait")} 
-                  alt="Saleem Shahzad" 
-                  className="w-full h-full object-cover filter contrast-125 saturate-100 mix-blend-luminosity opacity-80 group-hover:opacity-100 transition-opacity duration-500"
-                />
-                {/* Circuit overlay */}
-                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHBhdGggZD0iTTAgMGgyNHYyNEgwVjB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTEyIDJMMiAxMnYxMGgyMHYtMTBMMTIgMnptMCAyLjhsNyA3djcuMkg1di03LjJsNy03em0tMSAxLjJ2NWgydi01aC0yeiIgZmlsbD0icmdiYSgyNTUsIDI1NSwgMjU1LCAwLjA1KSIvPjwvc3ZnPg==')] opacity-30 mix-blend-overlay"></div>
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
-              </div>
-              
-              {/* Tech accents */}
-              <motion.div 
-                animate={{ rotate: 360 }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                className="absolute -top-12 -right-12 w-32 h-32 border border-dashed border-primary/30 rounded-full"
-              />
-              <div className="absolute -bottom-6 -left-6 px-6 py-4 bg-background/90 backdrop-blur border border-primary/20 rounded-xl shadow-xl font-mono text-sm flex flex-col gap-2">
-                <div className="flex justify-between items-center gap-8">
-                  <span className="text-muted-foreground">STATUS</span>
-                  <span className="text-primary flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse"/> ACTIVE
-                  </span>
-                </div>
-                <div className="w-full h-px bg-border/50"/>
-                <div className="flex justify-between items-center gap-8">
-                  <span className="text-muted-foreground">V_CORE</span>
-                  <span className="text-foreground">3.3V</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Marquee Section */}
-      <div className="w-full border-y border-border/40 bg-background/50 backdrop-blur py-4 flex overflow-hidden">
-        <motion.div 
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 20, ease: "linear", repeat: Infinity }}
-          className="flex whitespace-nowrap"
-        >
-          {[...Array(2)].map((_, i) => (
-            <div key={i} className="flex items-center gap-12 px-6">
-              {ticker.map(tech => (
-                <span key={tech} className="font-mono text-sm tracking-widest text-muted-foreground/60 uppercase flex items-center gap-4">
-                  {tech} <span className="w-1.5 h-1.5 bg-primary/30 rounded-full"/>
-                </span>
-              ))}
-            </div>
-          ))}
-        </motion.div>
+  const {data,isLoading,isError}=useListProjects();
+  const ids=useSectionJson<number[]>("home_featured_projects",[]);
+  const list=normalizeList<Project>(data).filter(isPublishedProject).sort((a,b)=>a.sortOrder-b.sortOrder);
+  const selected=ids.flatMap(id=>list.filter(p=>p.id===id));
+  const projects=selected.length?selected:list.slice(0,6);
+  const [filter,setFilter]=useState("All");
+  const filters=["All",...new Set(projects.map(p=>p.category))];
+  return <>
+    <div className="hero">
+      <div className="art"/><Board/>
+      <div className="wrap lead">
+        <div className="label">Electrical Engineer</div>
+        <h1>{name}<span className="sr"> — </span><strong>{role}</strong></h1>
+        <p>{homeTagline}</p>
+        <div className="actions"><a className="btn" href="#projects">Explore Projects ↓</a><a className="edge" href="#contact">Start a Project ↗</a></div>
       </div>
-
-      <section className="w-full py-32 relative">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16"
-          >
-            <div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Engineering services</h2>
-              <p className="text-muted-foreground max-w-xl text-lg font-light">
-                Bring a breadboard prototype, an existing board or a design brief.
-              </p>
-            </div>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: Cpu,
-                title: "Embedded Systems",
-                desc: "Firmware development and debugging for ESP32, STM32 and Arduino. Get C/C++ source code and setup instructions."
-              },
-              {
-                icon: CircuitBoard,
-                title: "PCB Design",
-                desc: "Schematic capture, board layout and design reviews in KiCad or Altium. Get editable files, Gerbers and a bill of materials."
-              },
-              {
-                icon: Wifi,
-                title: "IoT & Connectivity",
-                desc: "Connect sensors to a dashboard over Wi-Fi, BLE or LoRa. I can help with sensor integration, MQTT and connection recovery."
-              }
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15, duration: 0.6 }}
-                className="group relative p-8 rounded-2xl border border-border/50 bg-card/20 backdrop-blur-sm hover:bg-card/40 transition-all duration-500 overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"/>
-                
-                <div className="h-14 w-14 rounded-xl bg-background border border-border flex items-center justify-center mb-6 group-hover:border-primary/50 group-hover:text-primary transition-colors relative z-10 shadow-lg">
-                  <item.icon className="h-7 w-7 transition-transform duration-500 group-hover:scale-110" />
-                </div>
-                <h3 className="text-2xl font-display font-bold mb-4 relative z-10">{item.title}</h3>
-                <p className="text-muted-foreground leading-relaxed relative z-10 font-light">{item.desc}</p>
-                
-                {/* Decorative circuit line */}
-                <div className="absolute bottom-0 right-0 w-32 h-32 opacity-10 group-hover:opacity-20 transition-opacity">
-                  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1">
-                    <path d="M100 100 L50 100 L50 50 L0 50" strokeDasharray="4 4"/>
-                    <circle cx="50" cy="50" r="3" fill="currentColor"/>
-                  </svg>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="container mx-auto px-4 py-12">
-        <h2 className="text-3xl font-bold mb-8">How we’ll work together</h2>
-        <ol className="grid gap-7 md:grid-cols-3">
-          {[
-            ["01   Scope", "Send a sketch or prototype photo. We’ll agree on constraints, cost and deliverables."],
-            ["02   Design", "Review the schematic, board outline and connector placement with me before routing."],
-            ["03   Handoff", "Receive the agreed design files, manufacturing outputs and a checklist for prototype testing."],
-          ].map(([step, description]) => (
-            <li key={step} className="border-t border-primary/40 pt-5">
-              <h3 className="font-mono text-primary mb-3">{step}</h3>
-              <p className="text-muted-foreground leading-relaxed">{description}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Featured Projects */}
-      <section className="w-full py-28 relative">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12"
-          >
-            <div>
-              <div className="flex items-center gap-2 text-primary font-mono mb-3 text-sm tracking-wider uppercase">
-                <Layers className="w-4 h-4" />
-                <span>featured.projects</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Selected projects</h2>
-              <p className="text-muted-foreground max-w-xl text-lg font-light">
-                A quick tour of recent work across PCB design, firmware, and systems integration.
-              </p>
-            </div>
-            <Button
-              asChild
-              variant="outline"
-              className="h-12 px-6 font-mono border-primary/20 hover:border-primary/50 hover:bg-primary/5 rounded-none rounded-tr-xl rounded-bl-xl w-fit"
-            >
-              <Link href="/projects">View all projects</Link>
-            </Button>
-          </motion.div>
-
-          {isLoadingProjects ? (
-            <div className="grid md:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i} className="overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm">
-                  <Skeleton className="aspect-[16/10] w-full" />
-                  <CardHeader className="pt-6">
-                    <Skeleton className="h-7 w-3/4 mb-3" />
-                    <div className="flex gap-2">
-                      <Skeleton className="h-5 w-16" />
-                      <Skeleton className="h-5 w-20" />
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-4 w-full mb-2" />
-                    <Skeleton className="h-4 w-5/6" />
-                  </CardContent>
-                  <CardFooter className="pb-6">
-                    <Skeleton className="h-12 w-full" />
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          ) : featuredProjects.length === 0 ? (
-            <div className="text-center py-16 border border-border/50 rounded-2xl bg-card/10 backdrop-blur-sm">
-              <p className="text-muted-foreground font-mono">No projects yet.</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-3 gap-6">
-              {featuredProjects.map((project, i) => (
-                <motion.div
-                  key={project.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="h-full"
-                >
-                  <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.25)] hover:-translate-y-1 group">
-                    <div className="aspect-[16/10] overflow-hidden relative border-b border-border/50">
-                      <img src={project.image} {...imageProps(project.image)} alt={project.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-primary/20 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
-                    </div>
-                    <CardHeader className="pt-6">
-                      <CardTitle className="text-2xl font-display font-bold group-hover:text-primary transition-colors line-clamp-2">
-                        {project.title}
-                      </CardTitle>
-                      <div className="flex flex-wrap gap-2 mt-4">
-                        {project.tags.slice(0, 3).map((tag) => (
-                          <Badge key={tag} variant="outline" className="font-mono text-[10px] uppercase tracking-wider bg-background/50 border-border/50">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="flex-grow">
-                      <CardDescription className="text-base text-foreground/70 leading-relaxed font-light line-clamp-3">
-                        {project.description}
-                      </CardDescription>
-                    </CardContent>
-                    <CardFooter className="pt-6 pb-6">
-                      <div className="grid w-full gap-3">
-                        <Button variant="outline" asChild className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-border/50 hover:border-primary/50 hover:bg-primary/5 h-12">
-                          <Link href={`/projects/${project.id}`}>View Details</Link>
-                        </Button>
-                        {hasSource(project.link) ? (<Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-12">
-                          <a href={project.link} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3">
-                            <Github className="w-4 h-4" />
-                            <span>Source</span>
-                            <ExternalLink className="w-3.5 h-3.5 opacity-50 group-hover/btn:opacity-100 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-all" />
-                          </a>
-                        </Button>) : (
-                <Button asChild variant="outline" className="h-12 border-primary/40 text-primary">
-                  <Link href="/contact">Discuss a similar build</Link>
-                </Button>
-              )}
-                      </div>
-                    </CardFooter>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Featured Skills */}
-      <section className="w-full py-28 relative">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12"
-          >
-            <div>
-              <div className="flex items-center gap-2 text-primary font-mono mb-3 text-sm tracking-wider uppercase">
-                <Cpu className="w-4 h-4" />
-                <span>featured.skills</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Skills Snapshot</h2>
-              <p className="text-muted-foreground max-w-xl text-lg font-light">
-                A focused overview of the tools and domains I work with most.
-              </p>
-            </div>
-            <Button
-              asChild
-              variant="outline"
-              className="h-12 px-6 font-mono border-primary/20 hover:border-primary/50 hover:bg-primary/5 rounded-none rounded-tr-xl rounded-bl-xl w-fit"
-            >
-              <Link href="/skills">View all skills</Link>
-            </Button>
-          </motion.div>
-
-          {isLoadingSkills ? (
-            <div className="grid md:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i} className="overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm">
-                  <Skeleton className="aspect-[16/10] w-full" />
-                  <CardHeader className="pt-6">
-                    <Skeleton className="h-7 w-2/3 mb-3" />
-                    <Skeleton className="h-4 w-5/6" />
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                      <Skeleton className="h-5 w-16" />
-                      <Skeleton className="h-5 w-20" />
-                      <Skeleton className="h-5 w-14" />
-                    </div>
-                  </CardContent>
-                  <CardFooter className="pb-6">
-                    <Skeleton className="h-12 w-full" />
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          ) : featuredSkillCategories.length === 0 ? (
-            <div className="text-center py-16 border border-border/50 rounded-2xl bg-card/10 backdrop-blur-sm">
-              <p className="text-muted-foreground font-mono">No skills configured yet.</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-3 gap-6">
-              {featuredSkillCategories.map((cat, i) => {
-                return (
-                  <motion.div
-                    key={cat.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.1 }}
-                    className="h-full"
-                  >
-                    <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.25)] hover:-translate-y-1 group">
-                      <div className="aspect-[16/10] overflow-hidden relative border-b border-border/50">
-                        <img
-                          src={skillCategoryImage(cat, skillImageOverrides)} {...imageProps(skillCategoryImage(cat, skillImageOverrides))}
-                          alt={cat.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                        />
-                        <div className="absolute inset-0 bg-primary/20 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
-                      </div>
-                      <CardHeader className="pt-6">
-                        <CardTitle className="text-2xl font-display font-bold group-hover:text-primary transition-colors line-clamp-2">
-                          {cat.title}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="flex-grow">
-                        <div className="flex flex-wrap gap-2">
-                          {cat.skills.slice(0, 10).map((s) => (
-                            <Badge key={s.id} variant="outline" className="font-mono text-[10px] uppercase tracking-wider bg-background/50 border-border/50">
-                              {s.name}
-                            </Badge>
-                          ))}
-                        </div>
-                      </CardContent>
-                      <CardFooter className="pt-6 pb-6">
-                        <Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-border/50 hover:border-primary/50 hover:bg-primary/5 h-12">
-                          <Link href="/skills">Explore Skills</Link>
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Featured Blog */}
-      <section className="w-full py-28 relative">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12"
-          >
-            <div>
-              <div className="flex items-center gap-2 text-primary font-mono mb-3 text-sm tracking-wider uppercase">
-                <Calendar className="w-4 h-4" />
-                <span>featured.blog</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Latest Writing</h2>
-              <p className="text-muted-foreground max-w-xl text-lg font-light">
-                Notes from the bench: design choices, debugging stories, and build breakdowns.
-              </p>
-            </div>
-            <Button
-              asChild
-              variant="outline"
-              className="h-12 px-6 font-mono border-primary/20 hover:border-primary/50 hover:bg-primary/5 rounded-none rounded-tr-xl rounded-bl-xl w-fit"
-            >
-              <Link href="/blog">View all posts</Link>
-            </Button>
-          </motion.div>
-
-          {isLoadingPosts ? (
-            <div className="grid md:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i} className="overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm">
-                  <Skeleton className="aspect-video w-full" />
-                  <CardHeader className="pt-6">
-                    <Skeleton className="h-7 w-3/4 mb-3" />
-                    <Skeleton className="h-4 w-2/4" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-4 w-full mb-2" />
-                    <Skeleton className="h-4 w-5/6" />
-                  </CardContent>
-                  <CardFooter className="pb-6">
-                    <Skeleton className="h-12 w-full" />
-                  </CardFooter>
-                </Card>
-              ))}
-            </div>
-          ) : featuredPosts.length === 0 ? (
-            <div className="text-center py-16 border border-border/50 rounded-2xl bg-card/10 backdrop-blur-sm">
-              <p className="text-muted-foreground font-mono">No posts yet.</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-3 gap-6">
-              {featuredPosts.map((post, i) => (
-                <motion.div
-                  key={post.slug}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="h-full"
-                >
-                  <Card className="h-full flex flex-col overflow-hidden border-border/50 bg-card/20 backdrop-blur-sm transition-all duration-500 hover:border-primary/50 hover:shadow-[0_10px_40px_-15px_rgba(var(--primary),0.25)] hover:-translate-y-1 group">
-                    <div className="aspect-video overflow-hidden relative border-b border-border/50">
-                      <img src={post.coverImage} {...imageProps(post.coverImage)} alt={post.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-primary/20 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
-                    </div>
-                    <CardHeader className="pt-6">
-                      <CardTitle className="text-2xl font-display font-bold group-hover:text-primary transition-colors line-clamp-2">
-                        {post.title}
-                      </CardTitle>
-                      <div className="text-xs text-muted-foreground font-mono mt-3 flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>{post.publishedAt}</span>
-                        <span className="text-muted-foreground/40">/</span>
-                        <span>{post.readTimeMinutes} min read</span>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-4">
-                        {post.tags.slice(0, 4).map((tag) => (
-                          <Badge key={tag} variant="outline" className="font-mono text-[10px] uppercase tracking-wider bg-background/50 border-border/50">
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="flex-grow">
-                      <CardDescription className="text-base text-foreground/70 leading-relaxed font-light line-clamp-3">
-                        {post.excerpt}
-                      </CardDescription>
-                    </CardContent>
-                    <CardFooter className="pt-6 pb-6">
-                      <Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-border/50 hover:border-primary/50 hover:bg-primary/5 h-12">
-                        <Link href={`/blog/${post.slug}`}>Read Post</Link>
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Clients Logo Ticker */}
-      {clientsCleaned.length > 0 ? (
-        <div className="w-full bg-background/40 backdrop-blur py-12 border-y border-border/40">
-          <div className="container mx-auto px-4 max-w-7xl">
-            <div className="flex items-center gap-3 text-primary font-mono mb-6 text-sm tracking-wider uppercase">
-              <Terminal className="w-4 h-4" />
-              <span>clients</span>
-            </div>
-          </div>
-          <div className="w-full overflow-hidden bg-background/30 py-4">
-            <motion.div
-              initial={{ x: "100vw" }}
-              animate={{ x: ["100vw", "-100%"] }}
-              transition={{ duration: 18, ease: "linear", repeat: Infinity }}
-              className="inline-flex w-max whitespace-nowrap"
-            >
-              <div className="flex items-center gap-10 px-6">
-                {clientsCleaned.map((client) => {
-                  const img = (
-                    <img
-                      src={client.logo}
-                      alt={client.name}
-                      className="h-10 w-auto object-contain opacity-80 hover:opacity-100 transition-opacity"
-                      loading="lazy"
-                    />
-                  );
-
-                  return (
-                    <div key={client.logo} className="h-10 flex items-center justify-center px-6">
-                      {client.url ? (
-                        <a href={client.url} target="_blank" rel="noreferrer" aria-label={client.name}>
-                          {img}
-                        </a>
-                      ) : (
-                        img
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Testimonials */}
-      {testimonials.length > 0 ? (
-        <section className="w-full py-28 relative">
-          <div className="container mx-auto px-4 max-w-7xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12"
-            >
-              <div>
-                <div className="flex items-center gap-2 text-primary font-mono mb-3 text-sm tracking-wider uppercase">
-                  <Terminal className="w-4 h-4" />
-                  <span>testimonials</span>
-                </div>
-                <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Client Feedback</h2>
-                <p className="text-muted-foreground max-w-2xl text-lg font-light">
-                  Proof that the boards, firmware, and timelines held up under real constraints.
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="w-full overflow-hidden bg-background/30 py-6 border border-border/40 rounded-2xl group">
-              <div className="inline-flex w-max whitespace-nowrap animate-[home-ticker-from-right_32s_linear_infinite] group-hover:[animation-play-state:paused]">
-                <div className="flex items-stretch gap-6 px-6">
-                  {testimonials.slice(0, 8).map((t, i) => (
-                    <Card
-                      key={`${t.name}-${t.company}-${i}`}
-                      className="w-[360px] sm:w-[420px] shrink-0 bg-card/20 backdrop-blur-sm border-border/50 hover:border-primary/30 transition-colors"
-                    >
-                      <CardHeader className="pb-4 border-b border-border/30">
-                        <div className="flex items-center gap-4">
-                          <div className="h-12 w-12 rounded-full overflow-hidden border border-border/50 bg-background/40 shrink-0">
-                            {t.image ? (
-                              <img
-                                src={t.image}
-                                alt={t.name}
-                                className="h-full w-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="h-full w-full flex items-center justify-center text-primary font-mono">
-                                {t.name?.[0] ?? "C"}
-                              </div>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-display font-semibold text-lg leading-tight truncate">
-                              {t.name}
-                            </div>
-                            <div className="text-muted-foreground font-mono text-xs truncate">
-                              {t.designation} — {t.company}
-                            </div>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="pt-5">
-                        <p className="text-foreground/80 leading-relaxed font-light line-clamp-5 whitespace-normal">
-                          {t.message}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <div className="signal" aria-hidden="true"><svg viewBox="0 0 300 48"><path d="M0 24H60V7H97V39H134V7H171V39H208V24H300"/></svg>CH 01 &nbsp; / &nbsp; 3.3 V</div>
     </div>
-  );
+    <section id="services"><div className="wrap">
+      <div className="label">Expertise</div><h2>Core capabilities</h2>
+      <div className="grid">{profile.services.map(([title,description],i)=><div className="card" key={title}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]}/></svg><h3>{title}</h3><p>{description}</p>
+      </div>)}</div>
+    </div></section>
+    <section id="projects"><div className="wrap">
+      <div className="label">Portfolio</div><h2>Featured projects</h2>
+      <div className="actions" id="filters">{filters.map(key=><button key={key} className={filter===key?"active":""} aria-pressed={key===filter} onClick={()=>setFilter(key)}>{key==="pcb"?"PCB":key}</button>)}</div>
+      {isLoading?<p>Loading projects…</p>:isError?<p>Projects are temporarily unavailable.</p>:null}
+      <div className="grid two">{projects.filter(p=>filter==="All"||filter===p.category).map(p=>
+        <a className="card project" href={"/projects/"+p.id} key={p.id}>
+          <img src={p.image} alt={p.title} {...imageProps(p.image)} sizes="(max-width:700px) 89vw, (max-width:1300px) 44vw, 576px"/>
+          <div className="pad"><div className="label">{p.category}</div><h3>{p.title}</h3>
+            {p.tags.map(tag=><small key={tag}>{tag}</small>)}<p>{p.description}</p><span>View case study ↗</span>
+          </div>
+        </a>)}</div>
+      <div className="actions"><a className="edge" href="/projects">All projects ↗</a></div>
+    </div></section>
+    <section id="process"><div className="wrap">
+      <div className="label">Process</div><h2>Engineering workflow</h2>
+      <div className="grid">{profile.workflow.map(([title,desc],i)=><div key={title} className="step"><b>0{i+1}</b><h3>{title}</h3><p>{desc}</p></div>)}</div>
+    </div></section>
+    <section id="about"><div className="wrap grid two">
+      <div><div className="label">About</div><h2>{name}</h2><p>{bio}</p><a className="edge" href="/about">More about me ↗</a></div>
+      <div>{profile.stack.map(([title,values])=><div key={title}><h3>{title}</h3>{values.split(", ").map(item=><small key={item}>{item}</small>)}</div>)}</div>
+    </div></section>
+    <section id="contact"><div className="wrap grid two">
+      <div><div className="label">Contact</div><h2>Start a project</h2><p>Share your hardware requirements, constraints and target dates. I’ll follow up by email.</p>
+      <div className="actions" id="links"><a href={"mailto:"+email}>{email} ↗</a><a href="https://github.com/SaleemShahzad865">GitHub ↗</a>{linkedin.startsWith("https://")&&<a href={linkedin}>LinkedIn ↗</a>}</div></div>
+      <Inquiry email={email}/>
+    </div></section>
+  </>;
 }

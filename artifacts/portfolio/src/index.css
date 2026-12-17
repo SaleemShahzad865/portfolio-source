@@ -50,39 +50,39 @@
 }
 
 :root {
-  --background: 222 53% 8%;
+  --background: 223 39% 7%;
   --foreground: 210 40% 98%;
 
-  --border: 217 31% 23%;
+  --border: 214 27% 20%;
   --card: 219 42% 13%;
   --card-foreground: 210 40% 98%;
-  --card-border: 217 31% 23%;
+  --card-border: 214 27% 20%;
 
   --popover: 219 42% 13%;
   --popover-foreground: 210 40% 98%;
-  --popover-border: 217 31% 23%;
+  --popover-border: 214 27% 20%;
 
-  --primary: 172 76% 60%; /* Sea glass */
-  --primary-foreground: 222 53% 8%;
+  --primary: 187 83% 53%; /* Sea glass */
+  --primary-foreground: 223 39% 7%;
 
-  --secondary: 40 96% 67%; /* Gold */
-  --secondary-foreground: 222 53% 8%;
+  --secondary: 38 92% 50%; /* Gold */
+  --secondary-foreground: 223 39% 7%;
 
-  --muted: 217 31% 23%;
-  --muted-foreground: 215 25% 76%;
+  --muted: 214 27% 20%;
+  --muted-foreground: 214 22% 73%;
 
-  --accent: 217 31% 23%;
+  --accent: 214 27% 20%;
   --accent-foreground: 210 40% 98%;
 
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
 
-  --input: 217 31% 23%;
-  --ring: 172 76% 60%;
+  --input: 214 27% 20%;
+  --ring: 187 83% 53%;
 
-  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
-  --app-font-mono: 'JetBrains Mono', monospace;
-  --app-font-display: 'Plus Jakarta Sans', sans-serif;
+  --app-font-sans: 'Inter', sans-serif;
+  --app-font-mono: 'Mono', monospace;
+  --app-font-display: 'Inter', sans-serif;
   --radius: 0.5rem;
 }
 

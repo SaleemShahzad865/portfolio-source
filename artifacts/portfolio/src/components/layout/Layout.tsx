@@ -1,22 +1,29 @@
-import { ReactNode, useEffect } from "react";
-import { Navbar } from "./Navbar";
-import { Footer } from "./Footer";
+import { ReactNode, useEffect, useState } from "react";
 import { useLocation } from "wouter";
+import "../../precision.css";
+
+const links = [["Home","/"],["Services","/#services"],["Projects","/projects"],["Process","/#process"],["About","/about"],["Skills","/skills"],["Blog","/blog"]];
 
 export function Layout({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
-
+  const [path] = useLocation();
+  const [open,setOpen] = useState(false);
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location]);
-
-  return (
-    <div className="min-h-[100dvh] flex flex-col circuit-bg dark bg-noise font-sans text-foreground">
-      <Navbar />
-      <main className="flex-1 pt-20">
-        {children}
-      </main>
-      <Footer />
-    </div>
-  );
+    setOpen(false);
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    else window.scrollTo(0,0);
+  }, [path]);
+  return <div className="site dark" id="home">
+    <header className="precision" onKeyDown={e=>{if(e.key==="Escape")setOpen(false)}}>
+      <div className="wrap bar">
+        <a className="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 36 11V29L20 38 4 29V11Z M28 15 20 10 12 15 28 25 20 30 12 25"/></svg>Saleem Shahzad</a>
+        <nav id="nav" className={open?"open":""}>{links.map(([label,url])=><a key={url} href={url} onClick={()=>setOpen(false)} className={path===url?"selected":""}>{label}</a>)}</nav>
+        <a className="edge" href={path==="/"?"#contact":"/contact"} onClick={()=>setOpen(false)}>Let’s talk ↗</a>
+        <button id="menu" aria-controls="nav" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"×":"☰"}</button>
+      </div>
+    </header>
+    <main className={path==="/"?"precision":"inner"}>{children}</main>
+    <footer className="precision"><div className="wrap bar"><span>© {new Date().getFullYear()} Saleem Shahzad</span>
+      <div className="footlinks"><a href="https://github.com/SaleemShahzad865">GitHub</a><a href="mailto:saleemwork123@gmail.com">Email</a><a href="#home">Back to top ↑</a></div>
+    </div></footer>
+  </div>;
 }
