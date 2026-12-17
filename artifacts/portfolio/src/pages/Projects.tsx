@@ -156,7 +156,7 @@ export default function Projects() {
                     <CardFooter className="pt-6 pb-6">
                       <div className="grid w-full gap-3">
                         <Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-border/50 hover:border-primary/50 hover:bg-primary/5 h-12">
-                          <Link href={`/projects/${project.id}`}>View Details</Link>
+                          <Link href={`/projects/${project.id}`}>View Project</Link>
                         </Button>
                         {hasSource(project.link) ? (<Button asChild variant="outline" className="w-full font-mono text-xs tracking-widest uppercase bg-transparent border-primary/20 hover:border-primary/50 hover:bg-primary/5 group/btn h-12">
                           <a href={project.link} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-3">
