@@ -143,12 +143,13 @@ export default function SkillsEditor() {
   return (
     <div className="space-y-8 pb-20">
       <div className="border-b border-border/50 pb-6">
-        <h1 className="text-3xl font-display font-bold">Skills Matrix</h1>
+        <h1 className="text-3xl font-display font-bold">Skills</h1>
         <p className="text-muted-foreground font-mono text-sm mt-1">
-          Edit categories and skill levels for the public Skills page.
+          Edit categories and proficiency bars here. These skills also appear on the homepage.
         </p>
       </div>
 
+      <a className="more" href="/admin/sections?tab=Homepage">Manage homepage animation →</a>
       <div className="flex items-center justify-between gap-3 max-w-5xl">
         <Button
           type="button"

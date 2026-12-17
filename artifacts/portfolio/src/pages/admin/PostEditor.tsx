@@ -1,3 +1,5 @@
+import { Formatting } from "@/components/admin/Formatting";
+import {useState as useUploadState} from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -40,6 +42,7 @@ const formSchema = z.object({
 });
 
 export default function PostEditor() {
+  const [addingImages,setAddingImages]=useUploadState(false);
   const [, params] = useRoute("/admin/posts/:id");
   const isNew = !params?.id || params.id === "new";
   const id = isNew ? 0 : Number(params?.id);
@@ -98,6 +101,7 @@ export default function PostEditor() {
   const contentValue = form.watch("content");
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
+    if(addingImages)return;
     const payload = {
       ...values,
       tags: values.tags.split(",").map(t => t.trim()).filter(Boolean),
@@ -173,15 +177,16 @@ export default function PostEditor() {
               <div className="rounded-xl border border-border/50 bg-card/20 backdrop-blur-sm overflow-hidden flex flex-col h-[600px]">
                 <div className="px-4 py-2 border-b border-border/50 bg-muted/20 flex justify-between items-center">
                   <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Markdown Content</div>
-                  <span className="font-mono text-[10px] text-muted-foreground uppercase">Editor / Preview</span>
+                  <span className="font-mono text-[10px] text-muted-foreground uppercase">Markdown & preview</span>
                 </div>
-                <div className="grid md:grid-cols-2 flex-1 min-h-0 divide-x divide-border/50">
+                <Formatting busy={addingImages} setBusy={setAddingImages} setText={value=>form.setValue("content",value,{shouldDirty:true})}/>
+                <div className="grid grid-rows-2 md:grid-rows-1 md:grid-cols-2 flex-1 min-h-0 divide-x divide-border/50">
                   <FormField control={form.control} name="content" render={({ field }) => (
                     <FormItem className="flex flex-col h-full space-y-0">
                       <FormControl className="flex-1">
-                        <textarea 
+                        <textarea readOnly={addingImages} aria-label="Markdown editor" 
                           className="w-full h-full p-4 bg-background/50 font-mono text-sm resize-none focus:outline-none focus:ring-0 border-0" 
-                          {...field} 
+                          {...field} data-studio-copy="true"
                         />
                       </FormControl>
                       <FormMessage className="px-4 pb-2" />
@@ -256,7 +261,7 @@ export default function PostEditor() {
                 )} />
               </div>
 
-              <Button type="submit" disabled={createPost.isPending || updatePost.isPending} className="w-full font-mono uppercase tracking-widest h-14 bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Button type="submit" disabled={addingImages || createPost.isPending || updatePost.isPending} className="w-full font-mono uppercase tracking-widest h-14 bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Save className="w-4 h-4 mr-2" />
                 {isNew ? "Create Post" : "Save Changes"}
               </Button>

@@ -1,3 +1,4 @@
+import { useSite } from "@/hooks/useSite";
 import { imageProps, hasSource, isPublishedProject } from "@/lib/portfolio";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,6 +44,7 @@ const PROJECT_FILTERS = [
 type ProjectFilter = (typeof PROJECT_FILTERS)[number]["value"];
 
 export default function Projects() {
+  const {values:v}=useSite();
   const { data: projects, isLoading } = useListProjects();
   const projectList = normalizeList<Project>(projects).filter(isPublishedProject);
   const [filter, setFilter] = useState<ProjectFilter>("all");
@@ -60,9 +62,9 @@ export default function Projects() {
         transition={{ duration: 0.6 }}
         className="mb-16 text-center"
       >
-        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Hardware & Systems</h1>
+        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">{v.projects_title}</h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-light">
-          A selection of projects showcasing expertise across schematic design, PCB layout, and firmware engineering.
+          {v.projects_summary}
         </p>
       </motion.div>
 

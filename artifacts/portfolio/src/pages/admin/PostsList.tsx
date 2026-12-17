@@ -27,7 +27,8 @@ export default function PostsList() {
   const deletePost = useDeletePost();
   const postList = normalizeList(posts);
 
-  const filteredPosts = postList.filter((p) =>
+  const [status,setStatus]=useState("all");
+  const filteredPosts = postList.filter(p=>status==="all"||p.isPublished===(status==="live")).filter((p) =>
     p.title.toLowerCase().includes(search.toLowerCase()) ||
     p.slug.toLowerCase().includes(search.toLowerCase()),
   );
@@ -67,6 +68,7 @@ export default function PostsList() {
         />
       </div>
 
+      <div className="tabs">{["all","live","drafts"].map(key=><button key={key} className="tool capitalize" aria-pressed={status===key} onClick={()=>setStatus(key)}>{key}</button>)}</div>
       <div className="bg-card/40 border border-border/50 rounded-xl overflow-hidden backdrop-blur-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">

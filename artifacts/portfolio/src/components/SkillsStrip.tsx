@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useSite } from "@/hooks/useSite";
+import { useState, useEffect } from "react";
 import { Pause, Play } from "lucide-react";
 import { useGetSkills, type SkillCategory } from "@workspace/api-client-react";
 import { normalizeList } from "@/lib/normalize-list";
 import { motion, useReducedMotion } from "framer-motion";
 
 export function SkillsStrip() {
+  const {values:v}=useSite();
   const { data } = useGetSkills();
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(v.strip_mode==="paused");
+  useEffect(()=>setPaused(v.strip_mode==="paused"),[v.strip_mode]);
   const reduce = useReducedMotion();
   const groups = normalizeList<SkillCategory>(data?.categories);
   // Interleave categories so the first screen shows a mix of disciplines.
@@ -18,7 +21,7 @@ export function SkillsStrip() {
       <div className="wrap">
         <a href="/skills">Skills ↗</a>
         <div className="skills-window">
-          <div className="skills-track" style={{animationDuration: Math.max(32, items.length * 4) + "s", animationPlayState: paused ? "paused" : "running"}}>
+          <div className="skills-track" style={{animationDuration: Math.max(32, items.length * (Number(v.strip_speed)||4)) + "s", animationPlayState: paused ? "paused" : "running"}}>
             {[0,1].map(copy => (
               <ul key={copy} aria-hidden={copy===1}>
                 {items.map((skill,i) => (

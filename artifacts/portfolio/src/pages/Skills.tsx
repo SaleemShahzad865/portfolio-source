@@ -1,3 +1,4 @@
+import { useSite } from "@/hooks/useSite";
 import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -42,6 +43,7 @@ function clamp(n: number, min: number, max: number) {
 }
 
 export default function Skills() {
+  const {values:v}=useSite();
   const { data, isLoading } = useGetSkills();
   const categories = normalizeList<SkillCategory>(data?.categories);
 
@@ -53,9 +55,9 @@ export default function Skills() {
         transition={{ duration: 0.6 }}
         className="mb-16 text-center md:text-left"
       >
-        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Technical <span>Skills</span></h1>
+        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">{v.skills_title==="Technical Skills"?<>Technical <span>Skills</span></>:v.skills_title}</h1>
         <p className="text-xl text-muted-foreground max-w-2xl font-light">
-          The tools, languages, and protocols I use to architect robust hardware and firmware systems.
+          {v.skills_summary}
         </p>
       </motion.div>
 

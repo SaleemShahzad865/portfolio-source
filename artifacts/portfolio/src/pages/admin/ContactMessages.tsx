@@ -37,7 +37,8 @@ export default function ContactMessages() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [order,setOrder]=useState("latest");
+  const [selectedId, setSelectedId] = useState<number | null>(()=>Number(new URLSearchParams(window.location.search).get("message"))||null);
 
   const list = useListContactMessages(
     { unreadOnly },
@@ -50,15 +51,15 @@ export default function ContactMessages() {
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    if (!needle) return messages;
+
     return messages.filter((m) =>
       `${m.name} ${m.email} ${m.subject} ${m.message}`.toLowerCase().includes(needle),
-    );
-  }, [messages, search]);
+    ).sort((a,b)=> (order==="latest"?1:-1)*(new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime()));
+  }, [messages, search, order]);
 
   useEffect(() => {
     if (filtered.length === 0) {
-      setSelectedId(null);
+      if(!list.isLoading)setSelectedId(null);
       return;
     }
     setSelectedId((prev) => {
@@ -66,7 +67,7 @@ export default function ContactMessages() {
       if (filtered.some((m) => m.id === prev)) return prev;
       return filtered[0]?.id ?? null;
     });
-  }, [filtered]);
+  }, [filtered,list.isLoading]);
 
   const selected = useMemo(() => {
     if (selectedId == null) return null;
@@ -158,6 +159,7 @@ export default function ContactMessages() {
           />
         </div>
 
+        <select className="tool" aria-label="Sort inquiries" value={order} onChange={e=>setOrder(e.target.value)}><option value="latest">Newest first</option><option value="oldest">Oldest first</option></select>
         <div className="flex items-center justify-between lg:justify-start gap-3 bg-card/20 p-3 rounded-lg border border-border/50">
           <div className="flex flex-col">
             <span className="font-mono text-xs uppercase text-muted-foreground">

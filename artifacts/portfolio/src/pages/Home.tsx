@@ -2,22 +2,11 @@ import { SkillsStrip } from "@/components/SkillsStrip";
 import { useCareerTimeline } from "@/hooks/useCareerTimeline";
 import { useEffect, useState, type FormEvent, type CSSProperties } from "react";
 import { useListProjects, useListPosts, type Project } from "@workspace/api-client-react";
-import { useSection } from "@/hooks/useSection";
+import { useSite,decode,defaults } from "@/hooks/useSite";
 import { useSectionJson } from "@/hooks/useSectionJson";
 import { normalizeList } from "@/lib/normalize-list";
 import { imageProps, isPublishedProject } from "@/lib/portfolio";
 
-const profile={
- name:'Saleem Shahzad',role:'Embedded Systems & Hardware Design Engineer',
- intro:'Transforming complex concepts into production-ready PCBs, resilient firmware, and scalable IoT hardware.',
- bio:'I’m Saleem, an electrical engineer working with startups and enterprise teams to turn product requirements into hardware they can build, test and maintain. I work across the board and firmware, so decisions about power, connectivity and cost stay connected from the first schematic through production.',
- email:'',LinkedIn:'',GitHub:'',cv:'',
- services:[
- ['PCB Design & Layout','High-speed multilayer routing, RF and mixed-signal design, and DFM/DFA reviews in Altium Designer and KiCad.'],
- ['Embedded Firmware','Bare-metal C/C++, FreeRTOS and Zephyr. Custom drivers for ARM Cortex-M, STM32 and ESP32.'],
- ['IoT & Wireless Systems','BLE, Wi-Fi, LoRaWAN and MQTT integration, edge computing and battery optimization.'],
- ['Prototyping & Bring-Up','Schematic capture, BOM optimization, bench debugging and EMC/EMI compliance preparation.']],
-}
 const icons=['M3 3H21V21H3ZM8 8H16V16H8ZM3 8H8M16 16H21M12 3V8M12 16V21','M7 6L1 12 7 18M17 6L23 12 17 18M14 3L10 21','M2 8Q12 -1 22 8M5 12Q12 5 19 12M8 16Q12 12 16 16M11 20H13','M1 12H6L10 3 14 21 18 12H23']
 
 function Board(){
@@ -41,7 +30,7 @@ function Board(){
   return <div className="stage" aria-hidden="true"><div className="pcb">{pieces}</div></div>;
 }
 
-function Inquiry({email}:{email:string}){
+function Inquiry({email,services,send}:{email:string;services:string[][];send:string}){
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);
   async function submit(event:FormEvent<HTMLFormElement>){
@@ -66,24 +55,20 @@ function Inquiry({email}:{email:string}){
     <label>Name *<input name="name" autoComplete="name" required minLength={2} maxLength={100}/></label>
     <label>Email *<input type="email" name="email" autoComplete="email" required maxLength={250}/></label>
     <label>Company<input name="organization" maxLength={150}/></label>
-    <label>Project type *<select name="type" required defaultValue=""><option value="">Select a service</option>{profile.services.map(([title])=><option key={title}>{title}</option>)}<option>Other</option></select></label>
+    <label>Project type *<select name="type" required defaultValue=""><option value="">Select a service</option>{services.map(([title],i)=><option key={i}>{title}</option>)}<option>Other</option></select></label>
     <label className="wide">Budget / Timeline<input name="budget" maxLength={150}/></label>
     <label className="wide">Message *<textarea name="message" required minLength={10} maxLength={4600}/></label>
-    <button disabled={busy} className="btn wide">{busy?"Sending…":"Send inquiry ↗"}</button>
+    <button disabled={busy} className="btn wide">{busy?"Sending…":send}</button>
     <output className="wide" aria-live="polite">{status}</output>
   </form>;
 }
 
 export default function Home(){
-  const name=useSection("home_name",profile.name).replace(/\s+/g," ");
-  const role=useSection("home_role",profile.role).replace("Electrical Engineer — Embedded Systems",profile.role);
+  const {values:v}=useSite();
+  const {home_name:name,home_role:role,home_tagline:homeTagline,about_intro:bio,contact_email:email,contact_linkedin:linkedin}=v;
+  const configured=decode<string[][]>(v.service_cards,[]).filter(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(text=>typeof text==="string"));
+  const services:string[][]=configured.length?configured:JSON.parse(defaults.service_cards);
   const entries = useCareerTimeline();
-  const bio=useSection("about_intro",profile.bio);
-  const email=useSection("contact_email","saleemwork123@gmail.com");
-  const linkedin=useSection("contact_linkedin","https://linkedin.com/in/saleemshahzad");
-  const defaultOffer = "I turn ESP32 breadboard prototypes into custom PCBs. You get the schematic, board layout, bill of materials and Gerber files for fabrication.";
-  const savedOffer = useSection("home_tagline", defaultOffer);
-  const homeTagline = savedOffer === "I specialize in turning complex ideas into robust, production-ready hardware. From intricate PCB designs to scalable IoT solutions with advanced microcontrollers." ? defaultOffer : savedOffer;
   const {data,isLoading,isError}=useListProjects();
   const ids=useSectionJson<number[]>("home_featured_projects",[]);
   const posts = useListPosts();
@@ -96,7 +81,7 @@ export default function Home(){
     return () => cancelAnimationFrame(frame);
   }, [isLoading, posts.isLoading]);
   const latest = normalizeList(posts.data).filter(post => post.slug && post.publishedAt)
-    .sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0,3);
+    .sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0,Number(v.article_count)||3);
   const list=normalizeList<Project>(data).filter(isPublishedProject).sort((a,b)=>a.sortOrder-b.sortOrder);
   const selected=ids.flatMap(id=>list.filter(p=>p.id===id));
   const projects=selected.length?selected:list.slice(0,6);
@@ -104,24 +89,24 @@ export default function Home(){
   const filters=["All",...new Set(projects.map(p=>p.category))];
   return <>
     <div className="hero">
-      <div className="art"/><Board/>
+      <div className="art"/>{v.hero_art==="photo"?<div className="stage"><img src={v.custom_hero} alt="" className="rounded-2xl w-full h-full object-cover"/></div>:<Board/>}
       <div className="wrap lead">
-        <div className="label">Electrical Engineer</div>
+        <div className="label">{v.eyebrow}</div>
         <h1>{name}<span className="sr"> — </span><strong>{role}</strong></h1>
         <p>{homeTagline}</p>
-        <div className="actions"><a className="btn" href="#projects">Explore Projects ↓</a><a className="edge" href="#contact">Start a Project ↗</a></div>
+        <div className="actions"><a className="btn" href="#projects">{v.explore_label}</a><a className="edge" href="#contact">{v.inquiry_label}</a></div>
       </div>
       <div className="signal" aria-hidden="true"><svg viewBox="0 0 300 48"><path d="M0 24H60V7H97V39H134V7H171V39H208V24H300"/></svg>CH 01 &nbsp; / &nbsp; 3.3 V</div>
     </div>
-    <SkillsStrip />
+    {v.strip_mode!=="hidden" && <SkillsStrip />}
     <section id="services"><div className="wrap">
-      <div className="label">Expertise</div><h2>Core capabilities</h2>
-      <div className="grid">{profile.services.map(([title,description],i)=><div className="card" key={title}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]}/></svg><h3>{title}</h3><p>{description}</p>
+      <div className="label">Expertise</div><h2>{v.services_title}</h2>
+      <div className="grid">{services.map(([title,description],i)=><div className="card" key={i}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i%icons.length]}/></svg><h3>{title}</h3><p>{description}</p>
       </div>)}</div>
     </div></section>
     <section id="projects"><div className="wrap">
-      <div className="label">Portfolio</div><h2>Featured projects</h2>
+      <div className="label">Portfolio</div><h2>{v.work_title}</h2>
       <div className="actions" id="filters">{filters.map(key=><button key={key} className={filter===key?"active":""} aria-pressed={key===filter} onClick={()=>setFilter(key)}>{key==="pcb"?"PCB":key}</button>)}</div>
       {isLoading?<p>Loading projects…</p>:isError?<p>Projects are temporarily unavailable.</p>:null}
       <div className="grid two">{projects.filter(p=>filter==="All"||filter===p.category).map(p=>
@@ -134,7 +119,7 @@ export default function Home(){
       <div className="actions"><a className="edge" href="/projects">All projects ↗</a></div>
     </div></section>
     <section id="blog"><div className="wrap">
-      <div className="label">Blog</div><h2>Latest articles</h2>
+      <div className="label">Blog</div><h2>{v.posts_title}</h2>
       {posts.isLoading ? <p>Loading articles…</p> : posts.isError ? <p>Articles are temporarily unavailable.</p> :
         !latest.length ? <p>No articles published yet.</p> :
         <div className="article-grid">{latest.map(post => (
@@ -153,7 +138,7 @@ export default function Home(){
     <section id="about"><div className="wrap grid two">
       <div><div className="label">About</div><h2>{name}</h2><p>{bio}</p><a className="edge" href="/about">More about me ↗</a></div>
       <div className="career">
-        <h3 className="label">Career timeline</h3>
+        <h3 className="label">{v.timeline_title}</h3>
         {entries.length ? <ol>
           {entries.map(({role,period,desc},index) => (
             <li key={role + period + index}>
@@ -166,9 +151,9 @@ export default function Home(){
       </div>
     </div></section>
     <section id="contact"><div className="wrap grid two">
-      <div><div className="label">Contact</div><h2>Start a project</h2><p>Share your hardware requirements, constraints and target dates. I’ll follow up by email.</p>
-      <div className="actions" id="links"><a href={"mailto:"+email}>{email} ↗</a><a href="https://github.com/SaleemShahzad865">GitHub ↗</a>{linkedin.startsWith("https://")&&<a href={linkedin}>LinkedIn ↗</a>}</div></div>
-      <Inquiry email={email}/>
+      <div><div className="label">Contact</div><h2>{v.contact_title}</h2><p>{v.contact_intro}</p>
+      <p>{v.contact_location}</p><div className="actions" id="links"><a href={"mailto:"+email}>{email} ↗</a><a href={v.contact_github}>GitHub ↗</a>{linkedin.startsWith("https://")&&<a href={linkedin}>LinkedIn ↗</a>}</div></div>
+      <Inquiry email={email} services={services} send={v.send_label}/>
     </div></section>
   </>;
 }

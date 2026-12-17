@@ -1,93 +1,42 @@
-import { useListPosts, useListProjects, useListSections, getListPostsQueryKey } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, Cpu, Type, ArrowRight } from "lucide-react";
+import { useListPosts,useListProjects,useGetSkills,useListContactMessages,getListContactMessagesQueryKey,getListPostsQueryKey,type ContactMessage,type Project,type Post } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { normalizeList } from "@/lib/normalize-list";
+import { isPublishedProject } from "@/lib/portfolio";
+import { ArrowUpRight, Plus } from "lucide-react";
 
-export default function Dashboard() {
-  const { data: posts } = useListPosts({ includeUnpublished: true }, { query: { queryKey: getListPostsQueryKey({ includeUnpublished: true }) } });
-  const { data: projects } = useListProjects();
-  const { data: sections } = useListSections();
-  const postList = normalizeList(posts);
-  const projectList = normalizeList(projects);
-  const sectionList = normalizeList(sections);
-
-  return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-display font-bold">Dashboard</h1>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="bg-card/40 border-border/50 backdrop-blur-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground">Total Posts</CardTitle>
-            <FileText className="w-4 h-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-bold font-display">{postList.length}</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card/40 border-border/50 backdrop-blur-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground">Total Projects</CardTitle>
-            <Cpu className="w-4 h-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-bold font-display">{projectList.length}</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card/40 border-border/50 backdrop-blur-sm">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted-foreground">Sections Edited</CardTitle>
-            <Type className="w-4 h-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-bold font-display">{sectionList.length}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border/50 pb-2">
-            <h2 className="text-lg font-display font-bold flex items-center gap-2">
-              <span className="text-primary font-mono text-sm uppercase">{'>'} system.posts_recent</span>
-            </h2>
-            <Link href="/admin/posts" className="text-xs font-mono text-muted-foreground hover:text-primary flex items-center">
-              View All <ArrowRight className="w-3 h-3 ml-1" />
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {postList.slice(0, 5).map(post => (
-              <div key={post.id} className="flex justify-between items-center p-3 rounded-lg bg-card/20 border border-border/30">
-                <div className="truncate pr-4 font-medium">{post.title}</div>
-                <div className="shrink-0 text-xs font-mono text-muted-foreground">{post.isPublished ? 'Published' : 'Draft'}</div>
-              </div>
-            ))}
-            {!postList.length && <div className="text-sm text-muted-foreground italic p-4">No posts found.</div>}
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-border/50 pb-2">
-            <h2 className="text-lg font-display font-bold flex items-center gap-2">
-              <span className="text-primary font-mono text-sm uppercase">{'>'} system.projects_recent</span>
-            </h2>
-            <Link href="/admin/projects" className="text-xs font-mono text-muted-foreground hover:text-primary flex items-center">
-              View All <ArrowRight className="w-3 h-3 ml-1" />
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {projectList.sort((a, b) => a.sortOrder - b.sortOrder).slice(0, 5).map(project => (
-              <div key={project.id} className="flex justify-between items-center p-3 rounded-lg bg-card/20 border border-border/30">
-                <div className="truncate pr-4 font-medium">{project.title}</div>
-              </div>
-            ))}
-            {!projectList.length && <div className="text-sm text-muted-foreground italic p-4">No projects found.</div>}
-          </div>
-        </div>
-      </div>
+export default function Dashboard(){
+  const blog=useListPosts({includeUnpublished:true},{query:{queryKey:getListPostsQueryKey({includeUnpublished:true})}});
+  const work=useListProjects();
+  const skills=useGetSkills();
+  const inbox=useListContactMessages({unreadOnly:false},{query:{queryKey:getListContactMessagesQueryKey({unreadOnly:false})}});
+  const messages=normalizeList<ContactMessage>(inbox.data);
+  const posts=normalizeList<Post>(blog.data);
+  const projects=normalizeList<Project>(work.data).filter(isPublishedProject);
+  const drafts=posts.filter(p=>!p.isPublished);
+  const stats=[
+    {name:"Public projects",n:projects.length,path:"projects",q:work},
+    {name:"Published posts",n:posts.length-drafts.length,path:"posts",q:blog},
+    {name:"Skills",n:skills.data?.categories?.reduce((n,c)=>n+c.skills.length,0)??0,path:"skills",q:skills},
+    {name:"Unread inquiries",n:messages.filter(m=>!m.isRead).length,path:"messages",q:inbox},
+  ];
+  return <>
+    <div className="studio-title"><div><h1>Portfolio overview</h1><p>Manage your work, writing and client inquiries.</p></div>
+      <Link className="primary" href="/admin/projects/new"><Plus size={16}/> New project</Link></div>
+    <div className="metrics">{stats.map(({name,n,path,q})=><Link key={name} href={"/admin/"+path}>
+      <span>{name}<ArrowUpRight size={17}/></span><strong>{q.isError?"Unavailable":q.isLoading?"…":n}</strong>
+    </Link>)}</div>
+    <div className="desk">
+      <section><h2>Recent inquiries</h2>
+        {inbox.isError?<p>Unable to load inquiries.</p>:inbox.isLoading?<p>Loading…</p>:!messages.length?<p>No inquiries yet.</p>:
+          messages.slice(0,5).map(m=><Link className="studio-row" key={m.id} href={"/admin/messages?message="+m.id}><div><b>{m.name}</b><p>{m.subject}</p></div><small>{m.isRead?"Read":"Unread"}</small></Link>)}
+        <Link className="more" href="/admin/messages">Open inbox →</Link>
+      </section>
+      <section><h2>Writing desk</h2>
+        {blog.isError?<p>Unable to load posts.</p>:blog.isLoading?<p>Loading…</p>:drafts.length?drafts.slice(0,4).map(p=><Link className="studio-row" key={p.id} href={"/admin/posts/"+p.id}><b>{p.title}</b><small>Draft</small></Link>):<p>No unfinished drafts.</p>}
+        <Link className="more" href="/admin/posts/new">Write a post →</Link>
+      </section>
+      <section><h2>Website content</h2><p>Edit the homepage, services, portrait, timeline, contact links and search description.</p><Link className="more" href="/admin/sections">Open site editor →</Link></section>
+      <section><h2>Project library</h2>{projects.slice(0,4).map(p=><Link key={p.id} className="studio-row" href={"/admin/projects/"+p.id}><b>{p.title}</b><small>Edit</small></Link>)}<Link className="more" href="/admin/projects">All projects →</Link></section>
     </div>
-  );
+  </>;
 }

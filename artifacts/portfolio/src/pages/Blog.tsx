@@ -1,3 +1,4 @@
+import { useSite } from "@/hooks/useSite";
 import { imageProps } from "@/lib/portfolio";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
@@ -9,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeList } from "@/lib/normalize-list";
 
 export default function Blog() {
+  const {values:v}=useSite();
   const { data: posts, isLoading } = useListPosts();
   const postList = normalizeList(posts);
 
@@ -23,9 +25,9 @@ export default function Blog() {
         transition={{ duration: 0.6 }}
         className="mb-16 text-center"
       >
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/50">Engineering Log</h1>
+        <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/50">{v.blog_title}</h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          Deep dives into hardware design, firmware optimization, and the realities of building embedded systems.
+          {v.blog_summary}
         </p>
       </motion.div>
 

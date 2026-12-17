@@ -1,3 +1,5 @@
+import {isPublishedProject} from "@/lib/portfolio";
+import {useState} from "react";
 import { useListProjects, useDeleteProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Plus, Edit2, Trash2 } from "lucide-react";
@@ -22,7 +24,9 @@ export default function ProjectsList() {
   const { data: projects, isLoading } = useListProjects();
   const deleteProject = useDeleteProject();
 
-  const sortedProjects = normalizeList(projects).sort(
+  const [search,setSearch]=useState("");
+  const [includeDemo,setIncludeDemo]=useState(false);
+  const sortedProjects = normalizeList(projects).filter(p=>(includeDemo||isPublishedProject(p))&&[p.title,p.category,...p.tags].join(" ").toLowerCase().includes(search.trim().toLowerCase())).sort(
     (a, b) => a.sortOrder - b.sortOrder,
   );
 
@@ -50,6 +54,10 @@ export default function ProjectsList() {
         </Button>
       </div>
 
+      <div className="actions-row">
+        <input className="search-box" placeholder="Search projects and tags" aria-label="Search projects" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <label><input type="checkbox" checked={includeDemo} onChange={e=>setIncludeDemo(e.target.checked)}/> Include hidden demos</label>
+      </div>
       <div className="bg-card/40 border border-border/50 rounded-xl overflow-hidden backdrop-blur-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -77,7 +85,7 @@ export default function ProjectsList() {
                         <img src={project.image} alt="" className="w-full h-full object-cover" />
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-medium">{project.title}</td>
+                    <td className="px-6 py-4 font-medium">{project.title}{!isPublishedProject(project) && <small> · Hidden demo</small>}</td>
                     <td className="px-6 py-4 hidden lg:table-cell">
                       <span className="inline-flex items-center rounded-md border border-border/50 bg-background/40 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                         {project.category}
