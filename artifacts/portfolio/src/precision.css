@@ -154,3 +154,18 @@ section{padding:50px 0}.card{padding:20px}.project{padding:0}.admin .bar{align-i
   .skills-track{animation:none}
   .skills-track ul[aria-hidden=true],.precision .skills-strip button{display:none}
 }
+
+/* Match the homepage capability cards while retaining heading and control sizing. */
+.site .reading-page,
+.site .reading-page .font-mono {
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  letter-spacing: normal;
+}
+.site .reading-page :is(p, .project-summary, .prose li, .prose td) {
+  font: 400 15px/1.7 Inter, 'Segoe UI', Arial, sans-serif;
+  letter-spacing: normal;
+  color: var(--copy);
+}
+.site .reading-page :is(pre, code, kbd) {
+  font-family: var(--mono);
+}

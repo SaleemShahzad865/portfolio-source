@@ -6,6 +6,7 @@ const links = [["Home","/"],["Services","/#services"],["Projects","/projects"],[
 
 export function Layout({ children }: { children: ReactNode }) {
   const [path] = useLocation();
+  const readingPage = /^\/(projects|blog)(\/|$)/.test(path);
   const [open,setOpen] = useState(false);
   useEffect(() => {
     setOpen(false);
@@ -21,7 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <button id="menu" aria-controls="nav" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"×":"☰"}</button>
       </div>
     </header>
-    <main className={path==="/"?"precision":"inner"}>{children}</main>
+    <main className={path==="/"?"precision":readingPage?"inner reading-page":"inner"}>{children}</main>
     <footer className="precision"><div className="wrap bar"><span>© {new Date().getFullYear()} Saleem Shahzad</span>
       <div className="footlinks"><a href="https://github.com/SaleemShahzad865">GitHub</a><a href="mailto:saleemwork123@gmail.com">Email</a><a href="#home">Back to top ↑</a></div>
     </div></footer>

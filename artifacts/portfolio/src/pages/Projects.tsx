@@ -149,7 +149,7 @@ export default function Projects() {
                       </div>
                     </CardHeader>
                     <CardContent className="flex-grow">
-                      <CardDescription className="text-base text-foreground/70 leading-relaxed font-light">
+                      <CardDescription className="project-summary">
                         {project.description}
                       </CardDescription>
                     </CardContent>
