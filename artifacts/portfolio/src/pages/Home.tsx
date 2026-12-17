@@ -1,3 +1,4 @@
+import { useCareerTimeline } from "@/hooks/useCareerTimeline";
 import { useState, type FormEvent, type CSSProperties } from "react";
 import { useListProjects, type Project } from "@workspace/api-client-react";
 import { useSection } from "@/hooks/useSection";
@@ -76,10 +77,7 @@ function Inquiry({email}:{email:string}){
 export default function Home(){
   const name=useSection("home_name",profile.name).replace(/\s+/g," ");
   const role=useSection("home_role",profile.role).replace("Electrical Engineer — Embedded Systems",profile.role);
-  const timeline = useSectionJson<{role:string; period:string; desc:string}[]>("about_timeline", []);
-  const entries = Array.isArray(timeline) ? timeline.filter(item => item?.role && item.period) : [];
-  const rank = (period:string) => (/present|current|now/i.test(period) ? 10000 : 0) + Number(period.match(/\d{4}/)?.[0] || 0);
-  entries.sort((a,b) => rank(b.period) - rank(a.period));
+  const entries = useCareerTimeline();
   const bio=useSection("about_intro",profile.bio);
   const email=useSection("contact_email","saleemwork123@gmail.com");
   const linkedin=useSection("contact_linkedin","https://linkedin.com/in/saleemshahzad");

@@ -2,14 +2,7 @@ import { motion } from "framer-motion";
 import { Separator } from "@/components/ui/separator";
 import { Terminal } from "lucide-react";
 import { useSection } from "@/hooks/useSection";
-import { useSectionJson } from "@/hooks/useSectionJson";
-
-type TimelineItem = {
-  role: string;
-  period: string;
-  desc: string;
-  active?: boolean;
-};
+import { useCareerTimeline } from "@/hooks/useCareerTimeline";
 
 export default function About() {
   const aboutIntro = useSection("about_intro", "I am a passionate Electrical Engineer who finds beauty in the intersection of hardware and software. There is nothing quite like the feeling of designing a circuit on a screen, holding the fabricated PCB in your hands, and writing the code that brings it to life.");
@@ -18,29 +11,7 @@ export default function About() {
   
   const philosophyParagraphs = aboutPhilosophyRaw.split("\n\n").filter(p => p.trim() !== "");
 
-  const timeline = useSectionJson<TimelineItem[]>(
-    "about_timeline",
-    [
-      {
-        role: "Senior Embedded Engineer",
-        period: "2022 - Present",
-        desc: "Leading firmware development and hardware design for next-generation industrial IoT devices. Architected scalable ESP32-based sensor networks.",
-        active: true
-      },
-      {
-        role: "Hardware Design Engineer",
-        period: "2019 - 2022",
-        desc: "Designed complex multi-layer PCBs for consumer electronics. Extensive use of Altium Designer and rigorous EMI/EMC compliance testing.",
-        active: false
-      },
-      {
-        role: "B.S. Electrical Engineering",
-        period: "2015 - 2019",
-        desc: "Specialized in control systems and microelectronics. Graduated with Honors. Capstone project: Autonomous Hexapod Robot.",
-        active: false
-      }
-    ],
-  );
+  const timeline = useCareerTimeline();
 
   return (
     <div className="container mx-auto px-4 py-24 max-w-5xl">
