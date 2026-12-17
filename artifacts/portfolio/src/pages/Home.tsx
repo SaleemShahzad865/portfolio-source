@@ -16,7 +16,6 @@ const profile={
  ['IoT & Wireless Systems','BLE, Wi-Fi, LoRaWAN and MQTT integration, edge computing and battery optimization.'],
  ['Prototyping & Bring-Up','Schematic capture, BOM optimization, bench debugging and EMC/EMI compliance preparation.']],
  workflow:[['Requirements & Architecture','Define constraints, interfaces and acceptance tests.'],['Schematic & PCB Layout','Select parts, route the board and review manufacturability.'],['Firmware & Bring-Up','Validate power rails, drivers and communications on the bench.'],['Testing & Production Handover','Run validation tests and deliver build files and documentation.']],
- stack:[['Microcontrollers','STM32, ESP32, nRF52, TI'],['EDA tools','Altium, KiCad, LTspice'],['Protocols','SPI, I2C, UART, CAN, USB, BLE, LoRa'],['Languages','C, C++, Python, Verilog']]
 }
 const icons=['M3 3H21V21H3ZM8 8H16V16H8ZM3 8H8M16 16H21M12 3V8M12 16V21','M7 6L1 12 7 18M17 6L23 12 17 18M14 3L10 21','M2 8Q12 -1 22 8M5 12Q12 5 19 12M8 16Q12 12 16 16M11 20H13','M1 12H6L10 3 14 21 18 12H23']
 
@@ -77,6 +76,10 @@ function Inquiry({email}:{email:string}){
 export default function Home(){
   const name=useSection("home_name",profile.name).replace(/\s+/g," ");
   const role=useSection("home_role",profile.role).replace("Electrical Engineer — Embedded Systems",profile.role);
+  const timeline = useSectionJson<{role:string; period:string; desc:string}[]>("about_timeline", []);
+  const entries = Array.isArray(timeline) ? timeline.filter(item => item?.role && item.period) : [];
+  const rank = (period:string) => (/present|current|now/i.test(period) ? 10000 : 0) + Number(period.match(/\d{4}/)?.[0] || 0);
+  entries.sort((a,b) => rank(b.period) - rank(a.period));
   const bio=useSection("about_intro",profile.bio);
   const email=useSection("contact_email","saleemwork123@gmail.com");
   const linkedin=useSection("contact_linkedin","https://linkedin.com/in/saleemshahzad");
@@ -126,7 +129,18 @@ export default function Home(){
     </div></section>
     <section id="about"><div className="wrap grid two">
       <div><div className="label">About</div><h2>{name}</h2><p>{bio}</p><a className="edge" href="/about">More about me ↗</a></div>
-      <div>{profile.stack.map(([title,values])=><div key={title}><h3>{title}</h3>{values.split(", ").map(item=><small key={item}>{item}</small>)}</div>)}</div>
+      <div className="career">
+        <h3 className="label">Career timeline</h3>
+        {entries.length ? <ol>
+          {entries.map(({role,period,desc},index) => (
+            <li key={role + period + index}>
+              <span>{period.replace(/\s*[-–]\s*/g, " – ")}</span>
+              <h4>{role.replace(/(\w)\(/g, "$1 (")}</h4>
+              {desc && <p>{desc}</p>}
+            </li>
+          ))}
+        </ol> : <a href="/about">View career timeline ↗</a>}
+      </div>
     </div></section>
     <section id="contact"><div className="wrap grid two">
       <div><div className="label">Contact</div><h2>Start a project</h2><p>Share your hardware requirements, constraints and target dates. I’ll follow up by email.</p>

@@ -115,3 +115,13 @@ section{padding:50px 0}.card{padding:20px}.project{padding:0}.admin .bar{align-i
 @media(max-width:1050px){.precision nav{gap:16px}}
 @media(max-width:700px){footer.precision .bar{flex-wrap:wrap;padding:18px 0}.precision .hero .stage{bottom:24px}.precision .lead h1{font-size:min(11.5vw,70px)}}
 @media(max-width:370px){.precision .brand svg{display:none}.precision .brand{font-size:15px}}
+
+.precision #about .career h3 { margin: 0 0 24px; font: 600 12px/1.5 var(--mono); letter-spacing: 2px; }
+.precision .career ol { list-style: none; padding: 0 0 0 6px; margin: 0; }
+.precision .career li { position: relative; padding: 0 0 25px 26px; }
+.precision .career li:not(:last-child)::before { content: ""; position: absolute; inset: 10px auto -10px 0; width: 1px; background: #357184; }
+.precision .career li::after { content: ""; position: absolute; top: 6px; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px #06b6d466; }
+.precision .career li:last-child { padding-bottom: 0; }
+.precision .career span { color: var(--cyan); font: 12px/20px var(--mono); }
+.precision .career h4 { font-size: 20px; line-height: 1.3; letter-spacing: -.03em; font-weight: 700; margin: 5px 0; }
+.precision .career p { margin: 0; font-size: 15px; }
