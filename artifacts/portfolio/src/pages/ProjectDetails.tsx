@@ -100,7 +100,7 @@ export default function ProjectDetails() {
               </a>
             </Button>) : (
                 <Button asChild variant="outline" className="h-12 border-primary/40 text-primary">
-                  <Link href="/contact">Discuss a similar build</Link>
+                  <a href="/#contact">Discuss a similar build</a>
                 </Button>
               )}
           </div>
@@ -127,7 +127,7 @@ export default function ProjectDetails() {
           className="prose prose-invert prose-lg max-w-none prose-headings:font-display prose-headings:font-bold prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-img:rounded-xl"
         >
           <ReactMarkdown>{studyText(project)}</ReactMarkdown>
-          <Link href="/contact" className="inline-block mt-8 font-bold text-primary">Request a project quote →</Link>
+          <a href="/#contact" className="inline-block mt-8 font-bold text-primary">Request a project quote →</a>
         </motion.div>
       </div>
 

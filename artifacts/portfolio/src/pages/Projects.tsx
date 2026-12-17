@@ -166,7 +166,7 @@ export default function Projects() {
                           </a>
                         </Button>) : (
                 <Button asChild variant="outline" className="h-12 border-primary/40 text-primary">
-                  <Link href="/contact">Discuss a similar build</Link>
+                  <a href="/#contact">Discuss a similar build</a>
                 </Button>
               )}
                       </div>

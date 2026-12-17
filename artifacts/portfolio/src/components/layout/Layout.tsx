@@ -18,7 +18,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="wrap bar">
         <a className="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 36 11V29L20 38 4 29V11Z M28 15 20 10 12 15 28 25 20 30 12 25"/></svg>Saleem Shahzad</a>
         <nav id="nav" className={open?"open":""}>{links.map(([label,url])=><a key={url} href={url} onClick={()=>setOpen(false)} className={path===url?"selected":""}>{label}</a>)}</nav>
-        <a className="edge" href={path==="/"?"#contact":"/contact"} onClick={()=>setOpen(false)}>Let’s talk ↗</a>
+        <a className="edge" href="/#contact" onClick={()=>setOpen(false)}>Let’s talk ↗</a>
         <button id="menu" aria-controls="nav" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"×":"☰"}</button>
       </div>
     </header>

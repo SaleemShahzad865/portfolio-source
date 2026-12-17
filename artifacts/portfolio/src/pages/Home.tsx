@@ -1,6 +1,6 @@
 import { SkillsStrip } from "@/components/SkillsStrip";
 import { useCareerTimeline } from "@/hooks/useCareerTimeline";
-import { useState, type FormEvent, type CSSProperties } from "react";
+import { useEffect, useState, type FormEvent, type CSSProperties } from "react";
 import { useListProjects, useListPosts, type Project } from "@workspace/api-client-react";
 import { useSection } from "@/hooks/useSection";
 import { useSectionJson } from "@/hooks/useSectionJson";
@@ -87,6 +87,14 @@ export default function Home(){
   const {data,isLoading,isError}=useListProjects();
   const ids=useSectionJson<number[]>("home_featured_projects",[]);
   const posts = useListPosts();
+  // The project and article grids change the vertical position of the form.
+  useEffect(() => {
+    if (isLoading || posts.isLoading || window.location.hash !== "#contact") return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("contact")?.scrollIntoView({behavior:"instant"});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isLoading, posts.isLoading]);
   const latest = normalizeList(posts.data).filter(post => post.slug && post.publishedAt)
     .sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0,3);
   const list=normalizeList<Project>(data).filter(isPublishedProject).sort((a,b)=>a.sortOrder-b.sortOrder);
