@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import "../../precision.css";
 
-const links = [["Home","/"],["Services","/#services"],["Projects","/projects"],["Process","/#process"],["About","/about"],["Skills","/skills"],["Blog","/blog"]];
+const links = [["Home","/"],["Services","/#services"],["Projects","/projects"],["About","/about"],["Skills","/skills"],["Blog","/blog"]];
 
 export function Layout({ children }: { children: ReactNode }) {
   const [path] = useLocation();

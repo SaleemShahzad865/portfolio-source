@@ -1,6 +1,6 @@
 import { useCareerTimeline } from "@/hooks/useCareerTimeline";
 import { useState, type FormEvent, type CSSProperties } from "react";
-import { useListProjects, type Project } from "@workspace/api-client-react";
+import { useListProjects, useListPosts, type Project } from "@workspace/api-client-react";
 import { useSection } from "@/hooks/useSection";
 import { useSectionJson } from "@/hooks/useSectionJson";
 import { normalizeList } from "@/lib/normalize-list";
@@ -16,7 +16,6 @@ const profile={
  ['Embedded Firmware','Bare-metal C/C++, FreeRTOS and Zephyr. Custom drivers for ARM Cortex-M, STM32 and ESP32.'],
  ['IoT & Wireless Systems','BLE, Wi-Fi, LoRaWAN and MQTT integration, edge computing and battery optimization.'],
  ['Prototyping & Bring-Up','Schematic capture, BOM optimization, bench debugging and EMC/EMI compliance preparation.']],
- workflow:[['Requirements & Architecture','Define constraints, interfaces and acceptance tests.'],['Schematic & PCB Layout','Select parts, route the board and review manufacturability.'],['Firmware & Bring-Up','Validate power rails, drivers and communications on the bench.'],['Testing & Production Handover','Run validation tests and deliver build files and documentation.']],
 }
 const icons=['M3 3H21V21H3ZM8 8H16V16H8ZM3 8H8M16 16H21M12 3V8M12 16V21','M7 6L1 12 7 18M17 6L23 12 17 18M14 3L10 21','M2 8Q12 -1 22 8M5 12Q12 5 19 12M8 16Q12 12 16 16M11 20H13','M1 12H6L10 3 14 21 18 12H23']
 
@@ -86,6 +85,9 @@ export default function Home(){
   const homeTagline = savedOffer === "I specialize in turning complex ideas into robust, production-ready hardware. From intricate PCB designs to scalable IoT solutions with advanced microcontrollers." ? defaultOffer : savedOffer;
   const {data,isLoading,isError}=useListProjects();
   const ids=useSectionJson<number[]>("home_featured_projects",[]);
+  const posts = useListPosts();
+  const latest = normalizeList(posts.data).filter(post => post.slug && post.publishedAt)
+    .sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0,3);
   const list=normalizeList<Project>(data).filter(isPublishedProject).sort((a,b)=>a.sortOrder-b.sortOrder);
   const selected=ids.flatMap(id=>list.filter(p=>p.id===id));
   const projects=selected.length?selected:list.slice(0,6);
@@ -121,9 +123,22 @@ export default function Home(){
         </a>)}</div>
       <div className="actions"><a className="edge" href="/projects">All projects ↗</a></div>
     </div></section>
-    <section id="process"><div className="wrap">
-      <div className="label">Process</div><h2>Engineering workflow</h2>
-      <div className="grid">{profile.workflow.map(([title,desc],i)=><div key={title} className="step"><b>0{i+1}</b><h3>{title}</h3><p>{desc}</p></div>)}</div>
+    <section id="blog"><div className="wrap">
+      <div className="label">Blog</div><h2>Latest articles</h2>
+      {posts.isLoading ? <p>Loading articles…</p> : posts.isError ? <p>Articles are temporarily unavailable.</p> :
+        !latest.length ? <p>No articles published yet.</p> :
+        <div className="article-grid">{latest.map(post => (
+          <a className="card project" key={post.slug} href={"/blog/"+post.slug}>
+            {post.coverImage && <img src={post.coverImage} alt="" {...imageProps(post.coverImage)} />}
+            <div className="pad">
+              <time dateTime={post.publishedAt}>{post.publishedAt.slice(0,10)}</time>
+              <h3>{post.title}</h3>
+              <p>{post.excerpt}</p>
+              <span>Read article ↗</span>
+            </div>
+          </a>
+        ))}</div>}
+      <div className="actions"><a className="edge" href="/blog">View all articles ↗</a></div>
     </div></section>
     <section id="about"><div className="wrap grid two">
       <div><div className="label">About</div><h2>{name}</h2><p>{bio}</p><a className="edge" href="/about">More about me ↗</a></div>
