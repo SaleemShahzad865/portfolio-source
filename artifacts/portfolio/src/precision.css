@@ -133,3 +133,24 @@ section{padding:50px 0}.card{padding:20px}.project{padding:0}.admin .bar{align-i
 .precision .article-grid h3{font-size:21px;margin-bottom:0}
 .precision .article-grid .pad>span{margin-top:auto}
 @media(max-width:850px){.precision .article-grid{grid-template-columns:1fr}}
+
+.site .skills-page {font-family:Inter, sans-serif}
+.site .skills-page h1 {font:700 clamp(51px,5.9vw,86px)/1.06 Inter,sans-serif;letter-spacing:-.06em}
+.site .skills-page h1 span{color:var(--cyan);letter-spacing:-.043em}
+@media(max-width:700px){.site .skills-page h1{font-size:11.5vw}}
+.skills-strip{background:#0e1624;border-top:1px solid var(--line)}
+.precision .skills-strip .wrap{display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:22px 0}
+.precision .skills-strip a{color:var(--cyan);font-weight:700;white-space:nowrap}
+.skills-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.skills-track,.skills-track ul{display:flex;width:max-content;align-items:center}
+.skills-track{animation:skill-flow linear infinite}
+.skills-track li{margin:0 22px;white-space:nowrap;font:600 15px/1.4 Inter,sans-serif;letter-spacing:-.02em;list-style:none}
+.skills-track li div{height:2px;background:linear-gradient(90deg,#137e93,#23d3ea);transform-origin:left;margin-top:8px}
+.precision .skills-strip button{padding:10px}
+.precision .skills-strip button svg{width:18px;height:18px}
+@keyframes skill-flow{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+  .skills-window{overflow-x:auto;mask-image:none}
+  .skills-track{animation:none}
+  .skills-track ul[aria-hidden=true],.precision .skills-strip button{display:none}
+}

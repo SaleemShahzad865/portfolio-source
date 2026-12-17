@@ -1,3 +1,4 @@
+import { SkillsStrip } from "@/components/SkillsStrip";
 import { useCareerTimeline } from "@/hooks/useCareerTimeline";
 import { useState, type FormEvent, type CSSProperties } from "react";
 import { useListProjects, useListPosts, type Project } from "@workspace/api-client-react";
@@ -104,6 +105,7 @@ export default function Home(){
       </div>
       <div className="signal" aria-hidden="true"><svg viewBox="0 0 300 48"><path d="M0 24H60V7H97V39H134V7H171V39H208V24H300"/></svg>CH 01 &nbsp; / &nbsp; 3.3 V</div>
     </div>
+    <SkillsStrip />
     <section id="services"><div className="wrap">
       <div className="label">Expertise</div><h2>Core capabilities</h2>
       <div className="grid">{profile.services.map(([title,description],i)=><div className="card" key={title}>

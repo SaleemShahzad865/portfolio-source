@@ -46,21 +46,21 @@ export default function Skills() {
   const categories = normalizeList<SkillCategory>(data?.categories);
 
   return (
-    <div className="container mx-auto px-4 py-24 max-w-6xl">
+    <div className="skills-page container mx-auto px-4 py-24 max-w-6xl">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
         className="mb-16 text-center md:text-left"
       >
-        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Technical Arsenal</h1>
+        <h1 className="text-5xl md:text-7xl font-display font-bold mb-6">Technical <span>Skills</span></h1>
         <p className="text-xl text-muted-foreground max-w-2xl font-light">
           The tools, languages, and protocols I use to architect robust hardware and firmware systems.
         </p>
       </motion.div>
 
       {isLoading ? (
-        <div className="p-10 text-center text-muted-foreground font-mono">Loading skills…</div>
+        <div className="p-10 text-center text-muted-foreground font-sans">Loading skills…</div>
       ) : null}
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -79,22 +79,19 @@ export default function Skills() {
                 <div className="w-14 h-14 rounded-xl bg-background border border-border flex items-center justify-center text-primary shadow-sm">
                   <Icon className="w-7 h-7" />
                 </div>
-                <CardTitle className="text-2xl font-display">{category.title}</CardTitle>
+                <CardTitle className="text-2xl font-display font-bold tracking-tight">{category.title}</CardTitle>
               </CardHeader>
               <CardContent className="pt-8 space-y-8">
                 {category.skills.map((skill) => {
                   const level = clamp(skill.level, 0, 100);
                   return (
                     <div key={skill.id} className="space-y-3 group">
-                      <div className="flex justify-between text-sm font-medium gap-3">
-                        <span className="font-mono tracking-tight text-foreground/90 group-hover:text-primary transition-colors min-w-0 truncate">
+                      <div className="text-base font-semibold">
+                        <span className="font-sans tracking-tight text-foreground/90 group-hover:text-primary transition-colors break-words">
                           {skill.name}
                         </span>
-                        <span className="text-muted-foreground font-mono bg-background px-2 py-0.5 rounded border border-border/50 shrink-0">
-                          {level}%
-                        </span>
                       </div>
-                      <div className="h-1.5 w-full bg-background rounded-full overflow-hidden border border-border/50 relative">
+                      <div aria-hidden="true" className="h-1.5 w-full bg-background rounded-full overflow-hidden border border-border/50 relative">
                         <motion.div
                           initial={{ width: 0 }}
                           whileInView={{ width: `${level}%` }}
